@@ -461,7 +461,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 8.8 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 9.0 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -947,6 +947,8 @@ ukraine:["'24~'29","21억불",[],"'24.4.19자 체결 완료"],
 bolivia:["'24~'28","10억불",["('10~'14) 2.5억불","('15~'19) 2.5억불"],"'24.12.19자 체결 완료"]};
 const FA_SRC="EDCF F/A 체결 현황(참고 1-10), p.18";
 const HOS={
+colombia:["Abelardo de la Espriella 대통령","'26.8.7 취임(Al Jazeera·Reuters, '26.8월)","Gustavo Francisco Petro Urrego 대통령"],
+paraguay:["Pedro Alliana 대통령","'26.11.6 취임(Peña 탄핵·해임에 따른 승계, AFP·Al Jazeera, '26.11월)","Santiago Peña Palacios 대통령"],
 nepal:["Ram Chandra Poudel 대통령(Balendra Shah 총리)", "총리 '26.3.27 취임(Daily Maverick, '26.3월)", "Ram Chandra Poudel 대통령(Sushila Karki 임시 총리)"],
 peru:["Keiko Fujimori 대통령", "'26.7.28 취임(ABC News, '26.7월)", "Dina Ercilia Boluarte Zegarra 대통령"],
 bangladesh:["Mirza Fakhrul Islam Alamgir 대통령(Tarique Rahman 총리)","대통령 '26.8.21 취임(Prothom Alo, '26.8월), 총리 '26.2.17 취임(Dawn, '26.2월)","Mohammed Shahabuddin Chuppu 대통령(Muhammad Yunus 과도정부 수반)"],
@@ -954,11 +956,49 @@ vietnam:["To Lam 서기장 겸 주석(Le Minh Hung 총리)","'26.4월 국회 선
 morocco:["Mohammed VI 국왕(Fatima Zahra El Mansouri 총리)","총리 '26.9.29 임명(PBS NewsHour, '26.9월)","Mohammed VI 국왕(Aziz Akhannouch 총리)"],
 tanzania:["Samia Suluhu Hassan 대통령(Mwigulu Nchemba 총리)","총리 '25.11월 임명, 추가 기재(The EastAfrican, '25.11월)","Samia Suluhu Hassan 대통령"],
 myanmar:["Min Aung Hlaing 대통령","'26.4월 의회 선출(The Jakarta Post, '26.4월)","Min Aung Hlaing 최고 사령관"],
-mongolia:["Ukhnaagiin Khurelsukh 대통령(Nyam-Osor Uchral 총리)","총리 '26.3월 선출(AFP·NAMPA, '26.3월)","Ukhnaagiin Khurelsukh 대통령(Gombojavyn Zandanshatar 총리)"],
+mongolia:["Sandag Byambatsogt 국회의장 겸 대통령 권한대행(Nyam-Osor Uchral 총리)","Khurelsukh 대통령 '26.11.19. 사임·의회 승인에 따라 국회의장이 권한대행, 조기 대선 예정(Reuters·AFP, '26.11월); 총리 '26.3월 선출(AFP·NAMPA, '26.3월)","Ukhnaagiin Khurelsukh 대통령(Gombojavyn Zandanshatar 총리)"],
 laos:["Thongloun Sisoulith 주석(Saleumxay Kommasith 총리)","주석 '26.3월 재선출, 총리 '26.10월 선출(The Star, '26.3월·'26.10월)","Thongloun Sisoulith 주석(Sonexay Siphandone 총리)"],
 nicaragua:["Daniel Ortega Saavedra·Rosario Murillo 공동대통령","'25년 개헌으로 공동대통령제 도입(El Financiero, '26.7월)","Daniel Ortega Saavedra 대통령"],
 senegal:["Bassirou Diomaye Faye 대통령(Ahmadou Al Aminou Lo 총리)","총리 '26.5.25 임명(Arab News, '26.5월)","Bassirou Diomaye Faye 대통령(Ousmane Sonko 총리)"],
 ukraine:["Volodymyr Zelenskyy 대통령(Serhii Koretskyi 총리)","총리 '26.7월 의회 임명(우크라이나 정부 포털, '26.7월)","Volodymyr Zelenskyy 대통령(Yulia Svyrydenko 총리)"]};
+const HOT={
+india:["대통령 '22.7.25., 총리 3기 '24.6.9. 취임","AP, '22.7월; PMIndia, '24.6월"],
+paraguay:["'26.11.6. 취임(승계; 임기 '28.8월까지)","AFP·Al Jazeera, '26.11월"],
+nepal:["대통령 '23.3.13., 총리 '26.3.27. 취임","언론보도, '23.3월; Reuters·Al Jazeera, '26.3월"],
+tajikistan:["대통령 '94.11월 취임('92.11월부터 최고회의 의장으로 국가수반), 총리 '13.11월 취임","언론보도(대통령 '94.11월·총리 '13.11월 취임 기재)"],
+peru:["'26.7.28. 취임","ABC News, '26.7월"],
+colombia:["'26.8.7. 취임(임기 '30.8월까지)","Al Jazeera·Reuters, '26.8월"],
+ecuador:["2기 '25.5.24. 취임(최초 '23.11월)","AP·CBS, '25.5월"],
+elsalvador:["2기 '24.6.1. 취임(최초 '19.6.1.)","Reuters·EFE, '24.6월"],
+jordan:["국왕 '99.2.7. 즉위, 총리 '24.9.15. 임명","언론보도; Petra, '24.9월"],
+dominican:["2기 '24.8.16. 취임(최초 '20.8월)","AP·Reuters, '24.8월"],
+bangladesh:["대통령 '26.8.21., 총리 '26.2.17. 취임","Prothom Alo, '26.8월; Dawn, '26.2월"],
+philippines:["'22.6.30. 취임(6년 임기)","NPR·PNA, '22.6월"],
+vietnam:["주석 2기 '26.4.7.(서기장 '24.8월 최초 선출, '26.1.23. 재선출), 총리 '26.4.7. 선출","Viet Nam News·VNA, '26.4월"],
+cambodia:["국왕 '04.10월 즉위(대관식 '04.10.29.), 총리 '23.8.22. 취임","언론보도, '04.10월; VNA, '23.8월"],
+morocco:["국왕 '99.7월 즉위, 총리 '26.9.29. 임명","Morocco World News; AP·Reuters·maroc.ma, '26.9월"],
+tanzania:["대통령 '21.3.19. 승계 취임, 선출 임기 '25.11.3. 취임, 총리 '25.11월 임명","AP, '21.3월; Reuters·Al Jazeera, '25.11월; The EastAfrican, '25.11월"],
+indonesia:["'24.10.20. 취임(5년 임기)","AP·Al Jazeera, '24.10월"],
+egypt:["대통령 '14.6월 최초 취임, 3기 '24.4.2. 선서, 총리 '18.6.14. 취임(내각 선서 기준, '26.2월 개각 후 유임)","MEE·Bloomberg, '14.6월; AP·Al Jazeera, '24.4월; Ahram, '18.6월·'26.2월"],
+uzbekistan:["대통령 '16.12.14. 취임('16.9.8.~대통령 대행), 3기 '23.7.14. 취임, 총리 '16.12월 임명('24.11.20. 재승인)","언론보도, '16·'23년; UzDaily, '24.11월"],
+ethiopia:["대통령 '24.10.7. 취임, 총리 '18.4.2. 취임(2기 '26.10.5.)","VOA·AllAfrica, '24.10월; Al Jazeera, '18.4월; Xinhua, '26.10월"],
+myanmar:["'26.4.10. 취임('26.4.3. 선출; 최고사령관직 사임)","AP·Al Jazeera, '26.4월"],
+srilanka:["대통령 '24.9.23., 총리 '24.9.24. 취임","AP, '24.9월"],
+pakistan:["대통령 2기 '24.3.10. 취임(최초 '08~'13년), 총리 '24.3월 취임","Dawn, '24.3월"],
+mongolia:["대통령 '21.6.25. 취임 후 '26.11.19. 사임, 국회의장 권한대행 승계(조기 대선 4개월 내 실시), 총리 '26.3월 선출","Reuters·AP·Euronews, '26.11월; AP, '26.3월"],
+laos:["주석 '21.3.22. 취임, '26.3.23. 재선출, 총리 '26.10.5. 선출","KPL·Xinhua, '26.3월; The Star, '26.10월"],
+ghana:["'25.1.7. 취임(재임 '12.7월~'17.1월 이후 복귀)","Graphic, '25.1월"],
+kenya:["'22.9.13. 취임","PBS·세계은행, '22.9월"],
+rwanda:["대통령 4기 '24.8.11. 취임(최초 '00.4.22.), 총리 '25.7.23. 임명","New Times, '24.8월·'25.7월; VOA·New Humanitarian, '00.4월"],
+nicaragua:["Ortega '07.1.10. 집권, 공동대통령제 '25.1.30. 개헌 비준(임기 '28.1월까지)","언론보도, '07.1월; AP·Al Jazeera, '25.1월; Confidencial, '25.1월"],
+bolivia:["'25.11.8. 취임","AP·Al Jazeera, '25.11월"],
+mozambique:["대통령 '25.1.15. 취임, 총리 '25.1월 임명","Reuters·Xinhua, '25.1월"],
+angola:["2기 '22.9.15. 취임(최초 '17.9.26.), 총리직 없음(대통령이 정부수반 겸임)","AFP·Al Jazeera, '22.9월; AFP·Al Jazeera, '17.9월; Rio Times, '26.10월"],
+senegal:["대통령 '24.4.2. 취임, 총리 '26.5.25. 임명","AP·VOA, '24.4월; AP·Reuters, '26.5월"],
+uganda:["7기 '26.5.12. 취임(최초 '86.1월 집권), 총리 '26.5월 재임명('26.6.8. 선서)","AP, '26.5월; New Vision·Monitor, '26.5월·'26.6월"],
+ukraine:["대통령 '19.5.20. 취임, 총리 '26.7.16. 임명","Kyiv Independent; AP·Interfax, '26.7월"],
+cotedivoire:["4기 '25.12.8. 취임(최초 '11.5.6.), 총리 '26.1.21. 재임명","AP, '25.12월; Al Jazeera, '11.5월; allAfrica, '26.1월"],
+kyrgyz:["'21.1.28. 취임('27.1.27. 차기 대선 예정)","24.kg, '26.11월"]};
 const OECD={"india":["3등급('99.1월)", "변동 없음(1999년 이후 3등급 유지)"],"paraguay":["4등급('24.10월)", "5등급('08.6월)"],"nepal":["6등급('16.6월)", "7등급('01.7월)"],"tajikistan":["7등급('99.1월)", "변동 없음(1999년 이후 7등급 유지)"],"peru":["3등급('08.6월)", "4등급('05.6월)"],"colombia":["4등급('06.6월)", "5등급('04.6월)"],"ecuador":["6등급('21.10월)", "7등급('20.6월)"],"elsalvador":["6등급('25.10월)", "7등급('22.10월)"],"jordan":["5등급('04.10월)", "6등급('99.6월)"],"dominican":["4등급('17.10월)", "5등급('06.6월)"],"bangladesh": ["6등급('25.6월)", "5등급('15.6월)"], "philippines": ["3등급('13.6월)", "4등급('08.4월)"], "vietnam": ["3등급('26.6월)", "4등급('19.6월)"], "cambodia": ["6등급('08.4월)", "7등급('07.3월)"], "morocco": ["3등급('06.10월)", "4등급('99.1월)"], "tanzania": ["6등급('04.6월)", "7등급('99.1월)"], "indonesia": ["3등급('12.3월)", "4등급('10.4월)"], "egypt": ["6등급('23.1월)", "5등급('19.2월)"], "uzbekistan": ["5등급('19.2월)", "6등급('08.2월)"], "ethiopia": ["7등급('99.1월)", "변동 없음(1999년 이후 7등급 유지)"], "myanmar": ["7등급('21.6월)", "6등급('17.6월)"], "srilanka": ["7등급('21.6월)", "6등급('08.4월)"], "pakistan": ["7등급('09.4월)", "6등급('04.4월)"], "mongolia": ["6등급('25.6월)", "7등급('20.6월)"], "laos": ["7등급('00.1월)", "-"], "ghana": ["7등급('22.10월)", "6등급('15.10월)"], "kenya": ["7등급('22.7월)", "6등급('04.6월)"], "rwanda": ["6등급('15.6월)", "7등급('99.1월)"], "nicaragua": ["7등급('18.10월)", "6등급('17.10월)"], "bolivia": ["7등급('23.10월)", "6등급('21.10월)"], "mozambique": ["7등급('15.6월)", "6등급('07.3월)"], "angola": ["6등급('16.6월)", "5등급('12.10월)"], "senegal": ["7등급('25.10월)", "6등급('25.6월)"], "uganda": ["6등급('07.6월)", "7등급('99.3월)"], "ukraine": ["7등급('23.1월)", "6등급('20.1월)"], "cotedivoire": ["5등급('21.10월)", "6등급('15.10월)"], "kyrgyz": ["7등급('99.1월)", "변동 없음(1999년 이후 7등급 유지)"]};
 const OECD_SRC="OECD Country Risk Classifications 1999-2026, '26.10.16. 회의 기준";
 const KEXIM={"bangladesh": "D1", "philippines": "C2", "vietnam": "B3", "cambodia": "D1", "morocco": "C1", "tanzania": "D1", "indonesia": "C1", "egypt": "D1", "uzbekistan": "C4", "ethiopia": "E", "myanmar": "E", "srilanka": "E", "pakistan": "E", "mongolia": "D1", "laos": "E", "ghana": "E", "kenya": "E", "rwanda": "D2", "nicaragua": "E", "bolivia": "E", "mozambique": "E", "angola": "D3", "senegal": "E", "uganda": "D2", "ukraine": "E", "cotedivoire": "C4", "kyrgyz": "E"};
@@ -1153,7 +1193,7 @@ function renderCountries(){
         <div class="grade gr-${c.risk}"><span class="g-lbl">${c.fw==="MAC"?"IMF 국가채무 스트레스 위험<small>MAC-SRDSF(LIC DSA 등급 아님)</small>":"IMF·WB DSA 채무위험등급<small>LIC-DSF</small>"}</span><span class="g-val">${esc(c.rl)}</span><span class="g-src">${c.info&&c.info[0]&&c.info[0][1]?"("+esc(c.info[0][1])+")":""}</span></div>
         <span class="edcf"><span class="edcf-amt">EDCF 승인 ${esc(c.edcf)}</span> <span class="src">(EDCF 국가별 지원실적, '25.12월말 기준)</span><button type="button" class="rbtn" data-id="${c.id}">보고서</button><a class="top-link" href="#summary">↑ 총괄</a></span></div>
       <div class="c-body">
-        ${OVR[c.id]?`<div class="blk wide ovrow"><div class="ov"><h4>국가 개황 <span class="src">(수출입은행 해외경제연구소, 2026 세계국가편람, '25.12월, p.${OVR[c.id][0]})</span></h4><dl>${OVK.map((k,i)=>{let v=esc(OVR[c.id][i+1]);if(k==="국가원수"&&HOS[c.id]){const x=HOS[c.id];v=`${esc(x[0])} <span class="upd">갱신</span><span class="src" style="display:block">${esc(x[1])}; 편람 기재: ${esc(x[2])}</span>`;}return `<div class="kv${i>=8?" full":""}"><dt>${k}</dt><dd>${v}</dd></div>`;}).join("")}</dl></div><div class="facol">${rtBlock(c)}${tfaBlock(c)}</div></div>`:""}
+        ${OVR[c.id]?`<div class="blk wide ovrow"><div class="ov"><h4>국가 개황 <span class="src">(수출입은행 해외경제연구소, 2026 세계국가편람, '25.12월, p.${OVR[c.id][0]})</span></h4><dl>${OVK.map((k,i)=>{let v=esc(OVR[c.id][i+1]);if(k==="국가원수"&&HOS[c.id]){const x=HOS[c.id];v=`${esc(x[0])} <span class="upd">갱신</span><span class="src" style="display:block">${esc(x[1])}; 편람 기재: ${esc(x[2])}</span>`;}if(k==="국가원수"&&HOT[c.id])v+=`<span class="src" style="display:block">취임: ${esc(HOT[c.id][0])} (${esc(HOT[c.id][1])})</span>`;return `<div class="kv${i>=8?" full":""}"><dt>${k}</dt><dd>${v}</dd></div>`;}).join("")}</dl></div><div class="facol">${rtBlock(c)}${tfaBlock(c)}</div></div>`:""}
         ${econBlock(c)}
         <div class="blk wide"><h4>기본 정보</h4><ul>${li(c.info)}</ul></div>
         ${rstBlock(c)}
@@ -1369,7 +1409,7 @@ function r2Overview(c,o){const h=HB2[c.id],ov=OVR[c.id];if(!h||!ov)return "";let
   s+=`<table style="border-collapse:collapse;width:100%;margin:6pt 0 2pt"><tr>${cell(h.idx[0],h.idx[1],"GDP 순위")}${cell(cr.oe,"","OECD 등급")}${cell(h.idx[2],h.idx[3],"세계평화지수")}${cell(h.idx[4],h.idx[5],"부패인식지수")}${cell(h.idx[6],h.idx[7],"인간개발지수")}</tr></table>`;
   if(o.ov){const head=HOS[c.id]?HOS[c.id][0]:ov[6];
     s+=r2Bar("일 반")+r2Grid([["면적",esc(ov[2]),"언어",esc(h.lang)],["수도",esc(ov[3]),"종교",esc(h.rel)],["인구",esc(ov[4]),"민족",esc(h.eth)]]);
-    s+=r2Bar("정 치")+r2Grid([["독립일",esc(h.ind),"의회",esc(h.parl)],["정치체제",esc(ov[5]),"국가원수",esc(head)]]);
+    s+=r2Bar("정 치")+r2Grid([["독립일",esc(h.ind),"의회",esc(h.parl)],["정치체제",esc(ov[5]),"국가원수",esc(head)+(HOT[c.id]?`<br><span style="font-size:8.5pt;color:#555">${esc(HOT[c.id][0])}</span>`:"")]]);
     s+=r2Bar("경 제")+r2Grid([["GDP",esc(ov[7]),"산업구조",esc(ov[9])],["1인당 GDP",esc(ov[8]),"주요수출품",esc(ov[10])],["화폐단위",esc(h.cur),"주요수입품",esc(h.imp)],["환율(U$ 기준)",`${esc(h.fx[1])} (2025년)`,"부존자원",esc(h.res)]]);}
   if(o.trade){
     s+=r2Bar("교역규모")+`<p style="${RS2.unit}">(단위: 백만 달러)</p>`+r2Tbl(["구분","2022","2023","2024","주요품목"],[["한국에서 수출",...h.ex.map(r2Fmt),esc(h.exi)],["한국으로 수입",...h.im.map(r2Fmt),esc(h.imi)]]);
@@ -1379,7 +1419,7 @@ function r2Overview(c,o){const h=HB2[c.id],ov=OVR[c.id];if(!h||!ov)return "";let
     s+=r2Bar("주요경제지표")+r2Tbl(["구분","양호 기준","2022","2023","2024","2025<sup>e</sup>"],ECON_ROWS.map(([k,l,crit])=>[esc(l),esc(crit),...rowsOf(k).map(v=>esc(v[0]))]),{left:true});}
   if(o.rt){s+=r2Bar("주요기관 신용등급")+r2Tbl(["구 분","수출입은행","OECD","S&amp;P","Moody's","Fitch"],[["등 급",cr.kx,cr.oe,cr.sp,esc(cr.md),esc(cr.ft)]]);}
   const it=ECON_INT[c.id];
-  const src=[`국가 개황·교역·투자: ${HB2_SRC} p.${ov[0]}~${ov[0]+1}`+(HOS[c.id]?`(국가원수는 ${HOS[c.id][1]} 기준 갱신)`:""),
+  const src=[`국가 개황·교역·투자: ${HB2_SRC} p.${ov[0]}~${ov[0]+1}`+(HOS[c.id]?`(국가원수는 ${HOS[c.id][1]} 기준 갱신)`:"")+(HOT[c.id]?` 국가원수 취임 시기: ${HOT[c.id][1]}`:""),
     o.econ?`주요경제지표: ${it?INT_SRC:`${HB2_SRC} p.${ov[0]+1}, IMF WEO('26.10월), World Bank WDI·IDS`}`:"",
     o.rt?`신용등급: ${KEXIM_SRC}; ${OECD_SRC}; ${AGY[c.id]?`S&amp;P·Fitch·Moody's는 ${AGY[c.id].src}(리포트에 없는 항목은 "-")`:`Moody's·Fitch는 ${HB2_SRC} 기재, S&amp;P 미수록`}`:""].filter(Boolean);
   s+=`<p style="${RS2.fn}">* 자료: ${src.join(" / ")}</p>`;
