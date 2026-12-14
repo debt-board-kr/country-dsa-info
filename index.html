@@ -372,12 +372,30 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 .hang>b{flex:none;white-space:nowrap;font-weight:700}
 .hang>span{flex:1;min-width:0}
 .blk li,.ds li,.ap-list li,.ap-imf-l li,.crit li,.ap-g li{word-break:keep-all;letter-spacing:-.012em;word-spacing:-.03em}
+
+/* ===== 가독성 조정 (Ver. 7.2) ===== */
+.ind thead th,.rtt thead th,#summary thead th,.cmp thead th{font-size:14px;font-weight:700;line-height:1.35;padding-top:9px;padding-bottom:9px}
+.ind thead th *,.rtt thead th *,#summary thead th *,.cmp thead th *{color:#fff!important;font-weight:600;opacity:1}
+#summary thead th small,#summary thead th .src{font-size:11.5px;font-weight:500}
+.ind thead tr.st th{background:var(--th-sub)!important;color:var(--ink)!important;font-size:12.5px!important;font-weight:700!important;padding:4px 8px!important;opacity:1}
+.ind td,.rtt td{font-size:14.5px}
+.ind td.num{font-size:15px;font-variant-numeric:tabular-nums}
+.econt td.crit-c,.econt td .crit-m{color:var(--ink);font-size:13px}
+.ind tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(0,112,192,.045),rgba(0,112,192,.045))}
+.ind tbody td{border-bottom:1px solid rgba(127,127,127,.35)}
+.blk h4,.fa h4,.ov h4{font-size:16.5px;letter-spacing:0;margin-bottom:10px}
+.blk h4 .src,.fa h4 .src,.ov h4 .src{font-size:12px;letter-spacing:0}
+.ds-col h5{font-size:15px}
+.rbtn{font-size:14px;font-weight:700;padding:7px 18px;margin-left:8px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rbtn:hover,.rbtn:focus-visible{filter:brightness(1.15)}
+.top-link{font-size:14px;padding:7px 18px}
+@media (max-width:640px){.ind thead th{font-size:12px;padding:6px 3px}.ind td.num{font-size:13px}.blk h4,.fa h4,.ov h4{font-size:15px}.rbtn,.top-link{font-size:13px;padding:6px 14px}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.1 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.2 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
