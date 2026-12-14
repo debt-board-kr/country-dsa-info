@@ -824,5 +824,64 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 load().catch(e=>{document.getElementById('mode').textContent='데이터를 불러오지 못했습니다: '+e.message;});
 }
 </script>
+<style id="fmt-css">
+/* 문장 단위 줄바꿈·내어쓰기 (채무상황판과 동일 기준) */
+.ln{display:block;margin:3px 0;text-align:justify;text-align-last:left;word-break:keep-all;overflow-wrap:anywhere;line-height:1.65}
+.ln.hg{display:flex;gap:.45em;align-items:baseline;text-align:left}
+.ln.hg>b{flex:none;font-weight:600;white-space:nowrap}
+.ln.hg:has(.eq)>b{min-width:10.5em}
+.ln.hg>.eq{flex:none;color:var(--text2)}
+.ln.hg>.df{flex:1;min-width:0;text-align:justify;text-align-last:left}
+.note.fmt,.foot.fmt,.sub.fmt,.answer.fmt{text-align:left}
+@media (max-width:640px){
+  .scroll table{font-size:12.5px}
+  .scroll th,.scroll td{padding:6px 4px}
+  .scroll td.n,.scroll th.n{letter-spacing:-.02em}
+}
+</style>
+<script id="fmt-js">
+(function(){
+var SEL='.note,.foot,.answer,.sub,.guide,.tnote li,header p';
+var SPL=/(?<=[가-힣]\.|[가-힣]\)\.|\d\)\.)\s+(?=[가-힣A-Z0-9(\[「*①-⑩※])/;
+function esc(t){return t.replace(/[&<>]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m];});}
+function line(t){
+  var m=t.match(/^([^=:;()]{2,26}?)\s=\s([\s\S]+)$/),k='=';
+  if(!m){m=t.match(/^([^=:;()·,]{2,16}):\s([\s\S]+)$/);k=':';}
+  if(m)return '<span class="ln hg"><b>'+esc(m[1])+(k===':'?' :':'')+'</b>'+(k==='='?'<span class="eq">=</span>':'')+'<span class="df">'+esc(m[2])+'</span></span>';
+  return '<span class="ln">'+esc(t)+'</span>';}
+function conv(el){
+  if(el.dataset.fm||el.children.length)return;
+  var t=el.textContent.trim();if(t.length<60){el.dataset.fm='s';return;}
+  var parts=t.split(SPL);
+  /* 한 문장 안의 '구분 기준(원자료): A = ... ; B = ...' 형태는 첫 문장 앞머리와 정의를 분리 */
+  var out=[];parts.forEach(function(p){var m=p.match(/^(.{2,30}?\(원자료\)):\s(.+)$/);if(m){out.push(m[1]+':');out.push(m[2]);}else out.push(p);});
+  el.innerHTML=out.map(line).join('');el.dataset.fm='1';el.classList.add('fmt');}
+function slack(box){var R=box.getBoundingClientRect().right-parseFloat(getComputedStyle(box).paddingRight);
+  var r=document.createRange();r.selectNodeContents(box);var ln={};
+  Array.prototype.forEach.call(r.getClientRects(),function(x){if(x.width>1){var k=Math.round(x.top/3);ln[k]=Math.max(ln[k]||-1e9,x.right);}});
+  var ks=Object.keys(ln).map(Number).sort(function(a,b){return a-b;});ks.pop();
+  return ks.reduce(function(m,k){return Math.max(m,R-ln[k]);},0);}
+function fit(box){
+  if(box.offsetParent===null||box.dataset.fit===String(box.clientWidth))return;
+  box.style.textAlign='left';box.style.letterSpacing='';
+  var best=0,bs=slack(box);
+  [-.01,-.02,-.03].forEach(function(v){box.style.letterSpacing=v+'em';var s=slack(box);if(s<bs-.5){bs=s;best=v;}});
+  box.style.letterSpacing=best?best+'em':'';
+  /* 자간을 줄여도 줄 끝이 너무 비면 양쪽 정렬을 쓰지 않음 */
+  box.style.textAlign=bs>box.clientWidth*.07?'left':'';
+  box.dataset.fit=String(box.clientWidth);}
+var busy=false,tm=null;
+function run(){if(busy)return;busy=true;
+  try{document.querySelectorAll(SEL).forEach(conv);
+    document.querySelectorAll('.ln:not(.hg),.ln.hg>.df').forEach(fit);}catch(e){}
+  busy=false;}
+function sched(){clearTimeout(tm);tm=setTimeout(run,60);}
+new MutationObserver(function(ms){if(busy)return;sched();}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('[data-fit]').forEach(function(b){delete b.dataset.fit;});sched();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
+sched();
+})();
+</script>
+
 </body>
 </html>
