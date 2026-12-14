@@ -461,12 +461,12 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 8.4 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 8.5 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
     <div class="meta">작성일 '26.11.4.(주요 경제지표 '26.11.6. 추가)<br>근거: IMF·WB DSA, IMF Article IV / 수출입은행, 해외경제연구소, EDCF 공개자료 사용<br><a class="top-link" href="search/">한국 ODA 사업 통합검색('15~'25) ↗</a> <a class="top-link" href="dac/">DAC 유상원조 통계('21~) ↗</a></div>
-  </header><style>.disc{margin:6px 0 10px;padding:8px 12px;border:1px solid #d3d3d3;border-left:3px solid #005DA2;background:#f6f8fa;color:#646464;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.disc a{color:#005DA2}</style><div class="disc">※ 공개자료 기반 작성. 개인 참고용. 기관의 공식입장 아님. 일부정보의 경우 기준일 확인 필요</div>
+  </header><style>.disc{margin:6px 0 10px;padding:8px 12px;border:1px solid #d3d3d3;border-left:3px solid #005DA2;background:#f6f8fa;color:#646464;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.disc a{color:#005DA2}</style><div class="disc">※ 각 기관별 공개자료 기반 작성. 개인 참고용. 일부정보의 경우 최신정보 여부 확인 필요</div>
 
   <div class="layout">
     <nav class="idx" aria-label="국가 목록">
@@ -483,7 +483,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
         <li class="hang"><b>근거 :</b><span>IMF·WB LIC-DSF DSA, IMF Article IV Staff Report, 파리클럽 공식 홈페이지 등 (수치마다 출처·발간월·쪽수 표기)</span></li>
         <li class="hang"><b>보는 방법 :</b><span class="ln"><span>총괄표에서 국가 행을 누르면 국가별 상세로 이동</span><span>상환능력 지표는 임계치 판정 없이 연도별 추이만 제시</span><span>좌측 메뉴 「보고서 생성」으로 개조식 보고서 작성 가능</span></span></li>
         <li class="hang"><b>유의 :</b><span class="ln"><span>국가별 기준월이 서로 다름(총괄표 「등급 근거 보고서 발간월」 참조)</span><span>MAC 국가의 등급은 LIC-DSF 등급과 직접 비교 불가</span></span></li>
-        <li class="warn">※ 기관의 공식 입장이 아닌 업무 참고용 자료임</li>
+        <li class="warn">※ 각 기관별 외부 공개 자료를 종합한 개인 참고용 사이트임.</li>
       </ul></div>
       <section class="sec" id="summary">
         <h2>위험등급 총괄 <span style="font-size:13px;font-weight:500;color:var(--muted)">(국가 순서: '25.12월말 EDCF 승인액(백만불) 기준 내림차순)</span></h2>
@@ -1483,7 +1483,7 @@ document.getElementById("countries").addEventListener("click",e=>{const b=e.targ
 (async()=>{try{if(window.claude&&claude.use){rDl=await claude.use("downloads");}}catch(e){rDl=null;}
   })();
 </script>
-<div class="disc">※ 공개자료 기반 작성. 개인 참고용. 기관의 공식입장 아님. 일부정보의 경우 기준일 확인 필요<br>※ 국가신용도 평가등급 출처: 수출입은행 해외경제연구소 <a href="https://keri.koreaexim.go.kr/oe/HPHFOE028M01#none" target="_blank" rel="noopener">https://keri.koreaexim.go.kr/oe/HPHFOE028M01</a></div><div class="cur-c" id="curC" role="status" aria-live="polite"></div>
+<div class="disc">※ 각 기관별 공개자료 기반 작성. 개인 참고용. 일부정보의 경우 최신정보 여부 확인 필요<br>※ 국가신용도 평가등급 출처: 수출입은행 해외경제연구소 <a href="https://keri.koreaexim.go.kr/oe/HPHFOE028M01#none" target="_blank" rel="noopener">https://keri.koreaexim.go.kr/oe/HPHFOE028M01</a></div><div class="cur-c" id="curC" role="status" aria-live="polite"></div>
 <script>
 (function(){
   const bar=document.getElementById("curC");let cur=null,tick=false;
