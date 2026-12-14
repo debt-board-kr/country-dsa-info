@@ -395,12 +395,20 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 .ind thead tr.st th{font-size:13.5px!important}
 .ind thead th[style*="right"]{font-size:16.5px}
 @media (max-width:640px){.ind thead th{font-size:13px}.ind thead tr.st th{font-size:11.5px!important}}
+
+.gbox ul{list-style:none;padding-left:0;display:grid;gap:5px}
+.gbox li.hang{display:flex;gap:.5em;align-items:baseline}
+.gbox li.hang>b{flex:none;white-space:nowrap;min-width:5.2em}
+.gbox li.hang>span{flex:1;min-width:0;text-align:left}
+.gbox .ln{display:grid;gap:2px}
+.gbox .ln>span::before{content:"· ";color:var(--muted)}
+.gbox li.warn{margin-top:4px;padding-top:6px;border-top:1px dashed var(--line);font-weight:700;color:var(--g-red);text-align:left}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.3 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.4 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -418,10 +426,11 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 
     <main>
       <div class="gbox" id="guide"><h3>이용 안내</h3><ul>
-        <li><b>목적</b>: EDCF 지원국의 경제·채무 현황을 공개 보고서 기반으로 한 화면에서 확인하기 위한 업무 참고용 자료</li>
-        <li><b>근거</b>: IMF·WB LIC-DSF DSA, IMF Article IV Staff Report, 파리클럽 공식 홈페이지 등 (수치마다 출처·발간월·쪽수 표기)</li>
-        <li><b>보는 방법</b>: 총괄표에서 국가 행을 누르면 국가별 상세로 이동 · 상환능력 지표는 임계치 판정 없이 연도별 추이만 제시 · 좌측 메뉴 「보고서 생성」으로 개조식 보고서 작성 가능</li>
-        <li><b>유의</b>: 국가별 기준월이 서로 다름(총괄표 「등급 근거 보고서 발간월」 참조) · MAC 국가의 등급은 LIC-DSF 등급과 직접 비교 불가 · 기관의 공식 입장이 아닌 업무 참고용</li>
+        <li class="hang"><b>목적 :</b><span>EDCF 지원국의 경제·채무 현황을 공개 보고서 기반으로 한 화면에서 확인하기 위한 업무 참고용 자료</span></li>
+        <li class="hang"><b>근거 :</b><span>IMF·WB LIC-DSF DSA, IMF Article IV Staff Report, 파리클럽 공식 홈페이지 등 (수치마다 출처·발간월·쪽수 표기)</span></li>
+        <li class="hang"><b>보는 방법 :</b><span class="ln"><span>총괄표에서 국가 행을 누르면 국가별 상세로 이동</span><span>상환능력 지표는 임계치 판정 없이 연도별 추이만 제시</span><span>좌측 메뉴 「보고서 생성」으로 개조식 보고서 작성 가능</span></span></li>
+        <li class="hang"><b>유의 :</b><span class="ln"><span>국가별 기준월이 서로 다름(총괄표 「등급 근거 보고서 발간월」 참조)</span><span>MAC 국가의 등급은 LIC-DSF 등급과 직접 비교 불가</span></span></li>
+        <li class="warn">※ 기관의 공식 입장이 아닌 업무 참고용 자료임</li>
       </ul></div>
       <section class="sec" id="summary">
         <h2>위험등급 총괄 <span style="font-size:13px;font-weight:500;color:var(--muted)">(국가 순서: '25.12월말 EDCF 승인액(백만불) 기준 내림차순)</span></h2>
