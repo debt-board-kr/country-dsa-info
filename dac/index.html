@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#DAC 유상원조 통계 종합</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* VOICE: 업무용 통계 열람 화면 — 차분하고 정확하게
+   IDEA: OECD CRS 원자료를 공여기관·수원국·분야별로 바로 꺼내 보는 통계 열람대
+   PICTURE: 수록 범위표 + 공여기관별 막대 + 분야 원형 + 수원국 순위 + 차관 조건 비교표
+   COLOUR and TYPE: 공통 규칙 색상표(채도 45% 감소값) — ① Shades of Blue 중심(수은 업무 → 푸른색 계열), 한국 강조만 ② 컬러 #D97D86 / Noto Sans KR
+   LAYOUT: 「한국 ODA 사업 통합 아카이브」와 같은 순서 — 자연어 검색 → 결과 → 현황 대시보드 → 출처 */
+:root{
+  color-scheme:light;
+  --bg:#f3f6fb; --surface:#ffffff; --border:#d9e1ee; --grid:#e8edf5;
+  --text:#232646; --text2:#5C6B8C; --body:#1f2a44; --muted:#7D8297;
+  --accent:#2C4F96; --accent-btn:#657BBD; --accent-soft:#e6ebf3;
+  --bi:#2C4F96; --ndac:#2A8B90; --multi:#93B7D2; --kr:#D97D86; --kr-soft:#f5e4e6;
+  --chip:#eaeef4; --leader:#A3AFBC; --warn:#A86F85; --warn-soft:#f3e7ec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1524; --surface:#161e31; --border:#29374f; --grid:#222d42;
+    --text:#e6ecf8; --text2:#A0B4BC; --body:#d6deec; --muted:#A3AFBC;
+    --accent:#9EC6E3; --accent-btn:#657BBD; --accent-soft:#1d2c4a;
+    --bi:#657BBD; --ndac:#2E9F8D; --multi:#95ABB9; --kr:#DD8E8A; --kr-soft:#3d2029;
+    --chip:#1f2a42; --leader:#5F6C75; --warn:#E7AEC7; --warn-soft:#3a1f2d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1524; --surface:#161e31; --border:#29374f; --grid:#222d42;
+  --text:#e6ecf8; --text2:#A0B4BC; --body:#d6deec; --muted:#A3AFBC;
+  --accent:#9EC6E3; --accent-btn:#657BBD; --accent-soft:#1d2c4a;
+  --bi:#657BBD; --ndac:#2E9F8D; --multi:#95ABB9; --kr:#DD8E8A; --kr-soft:#3d2029;
+  --chip:#1f2a42; --leader:#5F6C75; --warn:#E7AEC7; --warn-soft:#3a1f2d;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.55;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header .meta{font-size:11px;color:#a3acb9;letter-spacing:-.01em;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .disc2{margin:4px 0 0;font-size:12px;color:var(--muted)}
+header h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-.3px;color:var(--text)}
+header p{margin:0;color:var(--text2);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:18px}
+h2{font-size:17px;margin:0 0 2px;color:var(--text)}
+.sub{color:var(--text2);font-size:12.5px;margin:0 0 14px}
+.sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+/* 검색 */
+.guide{margin:16px 0 0;font-size:13.5px;color:var(--text2)}
+.guide b{color:var(--text);font-weight:500}
+.searchbox{display:flex;gap:8px;margin-top:10px}
+.searchbox input{flex:1;font:inherit;font-size:16px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--body);outline:none}
+.searchbox input:focus{border-color:var(--accent-btn);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--body);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+.btn.primary{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;font-weight:500;padding:0 22px;font-size:15px;min-height:48px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible{outline:2px solid var(--accent-btn);outline-offset:2px}
+.examples{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.exrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.exl{min-width:84px;font-size:12px;color:var(--muted)}
+.examples button{font:inherit;font-size:12.5px;border:none;background:var(--chip);color:var(--text2);padding:5px 10px;border-radius:999px;cursor:pointer}
+.examples button:hover{color:var(--text)}
+.mode{font-size:12px;color:var(--muted);margin-top:8px}
+#results{display:none}
+.rbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.rbar h2{margin:0}
+.interp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.interp .lbl{font-size:12px;color:var(--muted);margin-right:4px}
+.tag{font-size:12px;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.answer{font-size:15px;margin:6px 0 14px}
+.plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+.plist li:hover{background:var(--accent-soft)}
+.plist .nm{flex:1;color:var(--accent)}
+.plist .nm small{display:block;color:var(--muted);font-size:11.5px}
+.plist .c-dn{width:150px;font-size:12.5px;color:var(--text2)}
+.plist .c-amt{width:110px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plist .c-yr{width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.plist li.hd{cursor:default;background:var(--bg);color:var(--text2);font-size:12px;font-weight:500;padding:8px 4px}
+.plist li.hd .nm{color:inherit}
+.more,.backbar{margin-top:12px;text-align:center}
+.badge{font-size:11.5px;color:var(--text2);background:var(--chip);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.badge.kr{background:var(--kr-soft);color:var(--kr)}
+.empty{color:var(--text2);padding:14px 0}
+.loading{color:var(--text2);padding:30px 0;text-align:center}
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--text2);font-size:12px;background:var(--bg);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
+tr.kr td{background:var(--kr-soft)}
+tr.grp td{background:var(--bg);color:var(--text2);font-size:12px;font-weight:700;padding:6px 10px}
+@media (max-width:640px){.stack tr.grp{display:block}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{content:none}}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.gsum div{border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.gsum b{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.gsum span{font-size:12px;color:var(--text2)}
+.gsum i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+td .en{display:block;font-size:11px;color:var(--muted)}
+.scroll{overflow-x:auto}
+/* 세그먼트·필터 */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.seg button{font:inherit;font-size:12.5px;border:none;background:transparent;color:var(--text2);padding:7px 11px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--accent-btn);color:#fff}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--body);max-width:100%}
+/* 수록 범위 */
+.cov{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cv{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.cv .y{font-size:13px;font-weight:700;color:var(--text);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.cv .v{font-size:20px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+.cv .v small{font-size:12px;font-weight:500;color:var(--text2);margin-left:3px}
+.cv .k{font-size:12px;color:var(--text2);margin-top:2px}
+.cv .flag{font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.flag.full{background:var(--accent-soft);color:var(--accent)}
+.flag.part{background:var(--warn-soft);color:var(--warn)}
+.alert{margin-top:12px;background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:6px;padding:10px 14px;font-size:13px;color:var(--body)}
+.alert b{color:var(--warn)}
+/* 막대 */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:6px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bgrp{margin-bottom:14px}
+.bgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1.5px solid var(--border);padding:4px 4px 6px;margin-bottom:4px}
+.bgn{font-weight:700;color:var(--text);font-size:14px}.bgn i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}.bgn em{font-style:normal;font-weight:400;color:var(--text2);font-size:12px;margin-left:4px}
+.bgt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}.bgt small{font-weight:400;color:var(--text2)}
+.brow .rk{color:var(--text2);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.brow{display:grid;grid-template-columns:24px 200px minmax(0,1fr) 92px;gap:10px;align-items:center;cursor:pointer;padding:2px 4px;border-radius:6px}
+.brow:hover{background:var(--accent-soft)}
+.brow .bl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bt{height:16px;background:var(--grid);border-radius:3px;overflow:hidden}
+.brow .bt i{display:block;height:100%;border-radius:3px}
+.brow .bv{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.brow.kr .bl{color:var(--kr);font-weight:700}
+.chartbox{position:relative;height:340px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.minibar{display:inline-block;height:8px;border-radius:2px;background:var(--bi);vertical-align:middle;margin-left:6px}
+tr.kr .minibar{background:var(--kr)}
+/* 보조 설명 줄(공통 규칙 3): 한 줄 유지 → 자간 → 크기 → 어절 줄바꿈 */
+.aux{white-space:nowrap;overflow:hidden}
+.aux.t1{letter-spacing:-.03em}
+.aux.t2{letter-spacing:-.03em;font-size:11px}
+.aux.t3{letter-spacing:-.03em;font-size:11px;white-space:normal;overflow:visible}
+/* 팝업 */
+.ov{position:fixed;inset:0;background:rgba(10,16,40,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.ov.on{display:flex}
+.modal{background:var(--surface);border-radius:14px;max-width:800px;width:100%;padding:22px 24px;border:1px solid var(--border);position:relative}
+.modal h3{margin:0 34px 4px 0;font-size:18px;line-height:1.4;color:var(--text)}
+.modal .en2{color:var(--text2);font-size:13px;margin-bottom:12px}
+.modal .x{position:absolute;right:14px;top:10px;border:none;background:none;font-size:24px;color:var(--text2);cursor:pointer;min-width:44px;min-height:44px}
+.kv div:not(.k){overflow-wrap:anywhere;word-break:keep-all}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--border);font-size:13px}
+.kv div{padding:7px 4px;border-bottom:1px solid var(--border)}
+.kv .k{color:var(--text2)}
+.modal h4{font-size:13.5px;margin:18px 0 6px;color:var(--text)}
+.foot{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.7}
+.cond{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--accent-soft);color:var(--text);font-size:13.5px}
+.cond b{color:var(--accent)}
+.cond small{display:block;color:var(--text2);font-size:12px;margin-top:2px}
+.sh3{font-size:14.5px;margin:12px 0 6px;color:var(--text)}
+.condt{display:inline-block;font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 9px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.scopecard{border-color:var(--accent-btn)}
+tr.on td{background:var(--accent-soft);font-weight:500}
+.tnote{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--text2);line-height:1.65}
+.tnote li{margin:3px 0;text-align:justify;text-align-last:left}
+.tnote b{color:var(--text);font-weight:500}
+.tsmall{font-size:11.5px;margin-top:6px}
+@media (max-width:640px){#tInc button{padding:8px 1px;font-size:11.5px;letter-spacing:-.02em}}
+.covnote{margin-top:14px}.covnote b{color:var(--text2);font-weight:500}
+.ctab{font-size:11.5px;margin:4px 0 6px}.ctab th,.ctab td{padding:3px 6px;background:transparent;color:var(--muted);font-weight:400;white-space:nowrap}
+@media (max-width:820px){
+  .cov{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:1fr}
+  .brow{grid-template-columns:22px minmax(0,1.3fr) minmax(0,1fr) 74px;gap:6px}
+  .brow .bl{white-space:normal;overflow:visible;line-height:1.3;font-size:12.5px}
+}
+@media (max-width:480px){.ctab th,.ctab td{padding:3px 3px;font-size:11px}.ctab th:nth-child(8),.ctab td:nth-child(8){display:none}}
+@media (max-width:640px){
+  body{font-size:13.5px}
+  .wrap{padding:16px 12px 40px}
+  header h1{font-size:20px}
+  .card{padding:14px;margin-top:14px;border-radius:10px}
+  h2{font-size:15.5px}
+  .sechead{flex-direction:column;align-items:stretch}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1;padding:8px 2px;font-size:12px}
+  .ctrls{flex-direction:column;align-items:stretch}
+  .cv .v{font-size:17px}
+  .searchbox input{font-size:16px;padding:12px}
+  .btn.primary{padding:0 16px}
+  .exrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .exrow button,.exl{white-space:nowrap;flex:none}
+  .plist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm nm nm" "dn amt yr";gap:4px 8px;padding:10px 2px}
+  .plist .nm{grid-area:nm}.plist .c-dn{grid-area:dn;width:auto}.plist .c-amt{grid-area:amt;width:auto}.plist .c-yr{grid-area:yr;width:40px;text-align:right;color:var(--text2)}
+  .plist li.hd{grid-template-areas:"dn amt yr"}.plist li.hd .nm{display:none}
+  th,td{padding:7px 6px}
+  table{font-size:12.5px}
+  .chartbox{height:280px}
+  .ov{padding:0}
+  .ov.on{display:block}
+  .modal{border-radius:0;min-height:100%;height:auto;max-width:none;padding:18px 16px 30px;border:none}
+  .kv div{padding:6px 2px}
+  .kv div.k{padding-top:10px}
+  .kv{grid-template-columns:1fr}
+  .kv .k{border-bottom:none;padding-bottom:0;font-size:12px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--border)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start!important}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--text2);font-size:12px;white-space:normal}
+  .stack td:empty{display:none}
+}
+/* 공통 표시 기준(규칙 2): 어절 단위 줄바꿈 · 본문 양쪽 정렬 · 수치 비분리 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+header p,.guide,.sub,.note,.answer,.foot,.alert,.empty{text-align:justify;text-align-last:left}
+th,td,h1,h2,h3,h4,button,.btn,.tag,.badge,.flag,.cv,.legend,.interp,.rbar,.brow{text-align-last:auto}
+td.n,th.n,.cv .v,.c-amt,.c-yr,.bv,.badge,.tag,.flag{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style id="topnav-css">
+.topnav{margin:0 0 10px}
+.topnav a{display:inline-block;font-size:12.5px;color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.topnav a:hover{border-color:var(--accent-btn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topnav"><a id="backBoard" href="../">← 상황판으로 돌아가기</a></div>
+<header>
+  <div class="meta">만든이 PMJ · 최신 업데이트 '26.11.24. · Ver. 1.0</div>
+  <h1>DAC 유상원조 통계 종합</h1>
+  <p>OECD CRS(채권국보고제도) ODA Loans 원자료 기준 · 보고연도 2021~2025 · 금액 단위 백만달러(USD, 경상가격)</p>
+  <p class="disc2">※ 공개자료(Raw Data) 기반 검색 시스템 구축</p>
+<p class="disc2">※ 출처: OECD Data Explorer, Creditor Reporting System(<a href="https://data-explorer.oecd.org/vis?fs[0]=Topic,1%7CDevelopment%23DEV%23%7COfficial%20Development%20Assistance%20%28ODA%29%23DEV_ODA%23&amp;pg=0&amp;fc=Topic&amp;bp=true&amp;snb=23&amp;df[ds]=dsDisseminateFinalDMZ&amp;df[id]=DSD_CRS%40DF_CRS&amp;df[ag]=OECD.DCD.FSD&amp;df[vs]=1.7&amp;dq=DAC..1000.100._T._T.D.Q._T..&amp;lom=LASTNPERIODS&amp;lo=5&amp;to[TIME_PERIOD]=false" target="_blank" rel="noopener" style="color:inherit">data-explorer.oecd.org</a>)</p>
+</header>
+
+<p class="guide">공여기관·수원국·연도·분야·사업명 키워드를 섞어 <b>문장으로 질문</b>하세요. 조건에 맞는 <b>개별 사업 목록</b>(사업명을 누르면 상세정보) 또는 <b>집계·순위표</b>로 답합니다.</p>
+<form class="searchbox" id="sform">
+  <input id="q" autocomplete="off" placeholder="예) 2022년 일본이 베트남에 약정한 철도 차관" aria-label="질문 입력">
+  <button class="btn primary" id="go" type="submit">검색</button>
+</form>
+<div class="examples" id="examples"></div>
+<div class="mode" id="mode">데이터 불러오는 중…</div>
+
+<section class="card" id="results"></section>
+
+<section class="card scopecard">
+  <div class="sechead">
+    <div><h2>차관 성격별 구성 · 집계 범위</h2>
+    <p class="sub">양자 공여국 차관에는 수원국 앞 차관 외에 다자기구 앞 출연·신탁기금이 섞여 있어 구분해 집계합니다. 고른 범위가 아래 ①~④에 함께 적용됩니다.</p></div>
+    <div class="seg" id="scopeSeg"></div>
+  </div>
+  <div id="clsTable"></div>
+</section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>① 공여기관별 ODA 차관 규모</h2>
+    <p class="sub">선택 연도·지표 기준 DAC 회원국·Non-DAC 국가·다자기관별 순위 · 막대를 누르면 해당 기관 사업 목록</p></div>
+    <div class="ctrls"><div class="seg" id="dnYear"></div><div class="seg" id="dnMet"></div></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--kr)"></i>한국</span></div>
+  <div class="bars" id="dnBars"></div>
+  <p class="note" id="dnNote"></p>
+</section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>② 분야별 비중 · ③ 수원국별 순위</h2>
+    <p class="sub">연도·공여기관·수원국을 고르면 해당 연도에 신규 약정<span style="white-space:nowrap">(약정액 &gt; 0)</span>된 사업만 모아 분야별 비중과 수원국별 순위를 매깁니다. 지출만 보고된 기존 사업과 감액·취소(음수 약정)는 제외합니다.</p></div>
+    <div class="ctrls"><div class="seg" id="fYear"></div><select id="fDonor" aria-label="공여기관 선택"></select><select id="fRecip" aria-label="수원국 선택"></select></div>
+  </div>
+  <div class="cond" id="fCond"></div>
+  <h3 class="sh3">② 분야 대분류별 신규 약정 비중 <span class="condt" data-cond></span></h3>
+  <div class="grid2">
+    <div class="chartbox"><canvas id="sector"></canvas></div>
+    <div id="sectorTable"></div>
+  </div>
+  <h3 class="sh3" id="recipH" style="margin-top:22px">③ 수원국별 신규 약정액 순위(상위 20) <span class="condt" data-cond></span></h3>
+  <div id="recipTable"></div>
+</section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>④ 공여기관별 차관 조건 비교</h2>
+    <p class="sub">금리·상환조건을 보고한 신규 약정(약정액 &gt; 0)만 대상 · 가중평균·단순평균 병기 · 수원국 소득그룹별 비교</p></div>
+    <div class="ctrls"><div class="seg" id="tYear"></div><div class="seg" id="tInc"></div></div>
+  </div>
+  <div id="termsTable"></div>
+  <ul class="tnote">
+    <li><b>금리</b> = 원자료 Interest1 ÷ 1,000(5자리 표기, 예: 05200 = 5.2% — CRS 코드북). 변동금리(EURIBOR·LIBOR 등 문자 표기) 약정은 평균 계산에서 제외</li>
+    <li><b>소득그룹</b> = 수원국 소득그룹(원자료 IncomegroupName). 금리 조건은 차주(수원국)의 소득수준·채무 여건에 따라 정해지므로, 같은 소득그룹 안에서 공여기관끼리 비교하는 것이 정확합니다. ‘전체’에는 지역·미배분 대상 약정도 포함됩니다.</li>
+    <li><b>단순평균</b> = 건별 금리(만기·거치기간)의 합 ÷ 건수. 약정 규모와 관계없이 건마다 같은 비중을 주므로, 공여기관이 통상 제시하는 금리 조건 수준을 나타냅니다.</li>
+    <li><b>가중평균 금리</b> = Σ(건별 금리 × 건별 약정액) ÷ Σ약정액. 단순히 건수로 평균하지 않고 약정액이 큰 차관에 더 큰 비중을 주므로, 공여기관이 실제로 약정한 자금 전체의 평균 이자 수준을 나타냅니다. 예를 들어 100백만달러를 0.01%, 300백만달러를 2.0%로 약정했다면 단순평균은 1.005%지만 가중평균은 (0.01×100 + 2.0×300) ÷ 400 = 1.503%입니다. 만기·거치기간의 가중평균도 같은 방식입니다. 금액이 금리를 정한다는 뜻이 아니라, 실제로 약정된 자금 전체가 평균 어떤 조건으로 나갔는지를 보여 주는 지표입니다.</li>
+    <li><b>만기</b> = 최종상환일 − 약정일(연 단위 환산)</li>
+    <li><b>거치기간</b> = 최초상환일 − 약정일(연 단위 환산)</li>
+    <li><b>증여등가 비율</b> = 증여등가액 ÷ 약정액(증여등가액을 보고한 행만)</li>
+  </ul>
+  <p class="note tsmall">* 다자기관(IDA·ADB 등)은 원자료에 조건 항목이 비어 있어 표에 나타나지 않습니다.</p>
+</section>
+<section class="card">
+  <div class="sechead">
+    <div><h2>⑤ 참고 · 유상원조기관의 무상 보고분</h2>
+    <p class="sub">차관 통계(①~④)와 별도 집계 · 주로 차관을 공여하는 기관이 ODA Grants로 보고한 행정비·개발인식 제고·기술협력 등</p></div>
+    <div class="ctrls"><div class="seg" id="agYear"></div><div class="seg" id="agMet"></div></div>
+  </div>
+  <div id="agTable"></div>
+  <p class="note" id="agNote"></p>
+</section>
+
+<div class="foot" id="foot"></div>
+<div class="foot covnote" id="covnote"></div>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+/* ===================== 데이터 ===================== */
+const YEARS=[2021,2022,2023,2024,2025];
+const MET={cm:'약정액',di:'지출액',nd:'순지출액',rv:'회수액',ge:'증여등가액'};
+const GROUPS=['교육','보건·인구','식수·위생','공공행정·시민사회','기타 사회인프라','교통·물류','통신·ICT','에너지','금융·비즈니스','농림수산','산업·광업·건설','무역·관광','환경·다분야','예산·상품지원','채무 관련','인도적 지원','미배분·기타'];
+const GCOL={'교육':'#518FCC','보건·인구':'#2A8B90','식수·위생':'#9EC6E3','공공행정·시민사회':'#8797B9','기타 사회인프라':'#A0B4BC','교통·물류':'#2C4F96','통신·ICT':'#93B7D2','에너지':'#213447','금융·비즈니스':'#5F809B','농림수산':'#9EC6B9','산업·광업·건설':'#5F6C75','무역·관광':'#95ABB9','환경·다분야':'#2E9F8D','예산·상품지원':'#839ECE','채무 관련':'#7D8297','인도적 지원':'#DCB988','미배분·기타':'#A3AFBC'};
+let R=[],T=[],D={},AG=null,sample=null;
+const fmt=(v,d=1)=>(v==null||isNaN(v))?'-':v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const isMob=()=>window.matchMedia('(max-width:640px)').matches;
+const DAC=new Set(['Australia','Austria','Belgium','Canada','Czechia','Denmark','Estonia','EU Institutions','Finland','France','Germany','Greece','Hungary','Iceland','Ireland','Italy','Japan','Korea','Latvia','Lithuania','Luxembourg','Netherlands','New Zealand','Norway','Poland','Portugal','Slovak Republic','Slovenia','Spain','Sweden','Switzerland','United Kingdom','United States']);
+const dgrp=d=>d.t===2?'mu':(DAC.has(d.en)?'dac':'ndac');
+const GRPL={dac:'DAC 회원국',ndac:'Non-DAC 국가',mu:'다자기관'};
+const CLN={B:'수원국 앞 양자차관',V:'다자기구 경유 양자차관',M:'다자기구 앞 출연·신탁기금',X:'다자기관 자체 차관'};
+const SCN={R:'수원국 앞 차관',M:'다자기구 앞 출연·신탁기금',A:'전체 차관'};
+let scope='R';
+const inScope=r=>scope==='A'||(scope==='M'?r.cl==='M':r.cl!=='M');
+const scopeSpec=()=>scope==='A'?{}:{loanClass:scope==='M'?['M']:['B','V','X']};
+const dnK=r=>D.dn[r.dn].ko, isBi=r=>D.dn[r.dn].t===1, isKR=r=>D.dn[r.dn].en==='Korea', rg3=r=>dgrp(D.dn[r.dn]);
+const rcK=r=>r.rc<0?'(미상)':D.rc[r.rc].ko;
+const title=r=>T[r.tt]||T[r.sd]||'(사업명 없음)';
+const KEYS=['y','dn','ag','rc','rg','ic','sc','pu','at','ch','cm','di','rv','ge','ir','mt','gr','tt','sd','ld','crs','pn','cd','sdt','ed','mg','me','mm','ma','bm','sdg','os','pc','irt','ir2','cl'];
+
+async function load(){
+  const [r1,r2,t,d,ag]=await Promise.all(['data/records-1.json','data/records-2.json','data/texts.json','data/dicts.json','data/agencygrants.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json();})));
+  const rec=r1.concat(r2); AG=ag;
+  T=t;D=d;
+  R=rec.map((a,i)=>{const o={i};KEYS.forEach((k,j)=>o[k]=a[j]);o.cm=o.cm||0;o.di=o.di||0;o.rv=o.rv||0;o.ge=o.ge||0;o.nd=o.di-o.rv;return o;});
+  if(window.Chart){Chart.defaults.font.family='"Noto Sans KR",system-ui,sans-serif';Chart.defaults.color=css('--text2');}
+  initDash();initSearch();setFoot();
+}
+
+/* ===================== 공통 ===================== */
+function seg(el,opts,cur,cb){
+  el.innerHTML=opts.map(([k,l])=>`<button type="button" data-k="${k}" class="${k==cur?'on':''}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(c=>c.classList.toggle('on',c==b));cb(b.dataset.k);};
+}
+function fitAux(){document.querySelectorAll('.aux').forEach(el=>{el.classList.remove('t1','t2','t3');
+  for(const c of ['t1','t2','t3']){if(el.scrollWidth<=el.clientWidth+1)break;el.classList.add(c);}});}
+
+/* ===================== ⓪ 수록 범위 ===================== */
+function drawCoverage(){
+  const rows=YEARS.map(y=>{
+    const rs=R.filter(r=>r.y===y), dons=new Set(rs.map(r=>r.dn));
+    const bi=[...dons].filter(i=>D.dn[i].t===1).length, mu=dons.size-bi, dac=[...dons].filter(i=>dgrp(D.dn[i])==='dac').length;
+    const cm=rs.reduce((s,r)=>s+r.cm,0), di=rs.reduce((s,r)=>s+r.di,0);
+    return `<tr><td>${y}${y===2025?' (일부 공개)':''}</td><td class="n">${rs.length.toLocaleString()}</td><td class="n">${dons.size}</td><td class="n">${dac}</td><td class="n">${bi-dac}</td><td class="n">${mu}</td><td class="n">${fmt(cm,0)}</td><td class="n">${fmt(di,0)}</td></tr>`;}).join('');
+  document.getElementById('covnote').innerHTML=`<b>주석 · 연도별 수록 범위</b><div class="scroll"><table class="ctab"><thead><tr><th>보고연도</th><th class="n">건수</th><th class="n">보고기관</th><th class="n">DAC</th><th class="n">Non-DAC</th><th class="n">다자</th><th class="n">약정</th><th class="n">지출</th></tr></thead><tbody>${rows}</tbody></table></div>2021~2024년은 CRS 전체 자료로 양자·다자기관이 모두 수록되어 연도 간 비교가 가능합니다. 2025년은 OECD가 아직 일부 기관 보고분만 공개한 상태여서 합계가 작게 나타납니다(금액 단위 백만달러).`;
+}
+
+/* ===================== ① 공여기관별 ===================== */
+let dnYear='2024',dnMet='cm';
+function drawDonors(){
+  const y=+dnYear, m=dnMet, a={};
+  for(const r of R)if(r.y===y&&inScope(r)){(a[r.dn]=a[r.dn]||{v:0,n:0}).v+=r[m];a[r.dn].n++;}
+  const every=Object.entries(a).map(([k,o])=>({k:+k,g:dgrp(D.dn[+k]),...o}));
+  const all=every.filter(o=>Math.abs(o.v)>0.0005), zero=every.length-all.length;
+  const tot=all.reduce((s,o)=>s+o.v,0);
+  const COL={dac:'var(--bi)',ndac:'var(--ndac)',mu:'var(--multi)'};
+  document.getElementById('dnBars').innerHTML=all.length?['dac','ndac','mu'].map(g=>{
+    const rows=all.filter(o=>o.g===g).sort((p,q)=>q.v-p.v), gt=rows.reduce((s,o)=>s+o.v,0);
+    if(!rows.length)return '';
+    const max=Math.max(...rows.map(o=>o.v),0.001);
+    return `<div class="bgrp"><div class="bgh"><span class="bgn"><i style="background:${COL[g]}"></i>${GRPL[g]} <em>${rows.length}개</em></span><span class="bgt">${fmt(gt)}<small> · ${tot?fmt(gt/tot*100):'-'}%</small></span></div>${
+      rows.map((o,i)=>{const d=D.dn[o.k],kr=d.en==='Korea',col=kr?'var(--kr)':COL[g];
+        return `<div class="brow${kr?' kr':''}" data-d="${o.k}" title="${esc(d.en)} · ${o.n}건"><span class="rk">${i+1}</span><span class="bl">${esc(d.ko)}</span><span class="bt"><i style="width:${Math.max(0,o.v/max*100)}%;background:${col}"></i></span><span class="bv">${fmt(o.v)}</span></div>`;}).join('')}</div>`;}).join(''):'<div class="empty">해당 연도 자료가 없습니다.</div>';
+  document.getElementById('dnNote').textContent=`${y}년 ${SCN[scope]} ${MET[m]} 합계 ${fmt(tot)} 백만달러 · ${MET[m]}이 있는 기관 ${all.length}개를 구분별로 순위를 매겨 표시(해당 지표가 0인 기관 ${zero}개 제외).${m==='ge'?' 증여등가액은 양자 공여국이 보고한 값이며, 다자기관은 원자료에 보고되지 않습니다(DAC의 증여등가 방식 ODA 산정은 양자 공적 차관 대상).':''} 막대 길이는 각 구분 안의 1위 기준입니다. 순지출 = 지출 − 회수(원자료 USD_Received, 차관은 원금 상환분만 포함 — CRS 코드북). `;
+  document.querySelectorAll('#dnBars .brow').forEach(b=>b.onclick=()=>runSpec({...scopeSpec(),intent:'list',years:[y],donors:[D.dn[+b.dataset.d].en],metric:m,sort:'amount',summary:`${y}년 ${D.dn[+b.dataset.d].ko} ODA 차관 사업`}));
+}
+
+/* ===================== 차관 성격 ===================== */
+function drawCls(){
+  const a={};for(const r of R){const k=r.cl;(a[k]=a[k]||{});a[k][r.y]=(a[k][r.y]||0)+r.cm;}
+  const tot={};YEARS.forEach(y=>tot[y]=['B','V','M','X'].reduce((s,k)=>s+((a[k]||{})[y]||0),0));
+  const on=k=>scope==='A'||(scope==='M'?k==='M':k!=='M');
+  const row=k=>`<tr class="${on(k)?'on':''}"><td>${CLN[k]}</td>${YEARS.map(y=>`<td class="n">${fmt((a[k]||{})[y]||0,0)}</td>`).join('')}</tr>`;
+  document.getElementById('clsTable').innerHTML=`<div class="scroll"><table><thead><tr><th>차관 성격(약정액)</th>${YEARS.map(y=>`<th class="n">${y}${y===2025?'*':''}</th>`).join('')}</tr></thead><tbody>${['B','V','M','X'].map(row).join('')}<tr><td><b>합계</b></td>${YEARS.map(y=>`<td class="n"><b>${fmt(tot[y],0)}</b></td>`).join('')}</tr></tbody></table></div>
+  <p class="note">단위 백만달러 · 진하게 표시된 행이 현재 집계 범위입니다(${SCN[scope]}). 구분 기준(원자료): 다자기구 앞 출연·신탁기금 = 양자 공여국이 보고한 차관 중 Bi_Multi=2(다자 앞), 원조유형 B02·B021·B022(다자기관 핵심출연)·B03·B031·B032(특정목적 기금), 또는 다자기구 전달경로(Channel 4xxxx)이면서 수원국 미지정(Bilateral, unspecified)인 건. 다자기구 경유 양자차관 = 다자기구 전달경로이나 특정 수원국·지역을 대상으로 한 건(예: 지역개발은행 전대). 다자기관 자체 차관 = IDA·ADB 등 다자기관이 직접 보고한 차관. *2025년은 일부 기관만 공개.</p>`;
+}
+function setScope(k){scope=k;drawCls();drawDonors();buildDonorSel();buildRecipSel();drawSector();drawRecip();drawTerms();fitAux();}
+
+/* ===================== ②③ 분야·수원국 ===================== */
+let fYear='2024',fDonor='all',fRecip='all',sectorChart;
+function fRows(noRecip){
+  const yf=fYear==='all'?()=>true:r=>r.y===+fYear;
+  const df=fDonor==='all'?()=>true:fDonor==='bi'?isBi:(fDonor==='dac'||fDonor==='ndac'||fDonor==='mu')?r=>rg3(r)===fDonor:r=>r.dn===+fDonor;
+  const rf=fRecip==='all'?()=>true:r=>r.rc===+fRecip;
+  return R.filter(r=>yf(r)&&df(r)&&inScope(r)&&r.cm>0&&(noRecip||rf(r)));
+}
+const rcName=k=>k<0?'(미상)':D.rc[k].ko;
+function buildRecipSel(){
+  const ids=[...new Set(fRows(true).map(r=>r.rc))].filter(k=>k>=0);
+  if(fRecip!=='all'&&!ids.includes(+fRecip))fRecip='all';
+  const isReg=k=>/regional|unspecified/i.test(D.rc[k].en);
+  const opt=arr=>arr.sort((a,b)=>rcName(a).localeCompare(rcName(b),'ko')).map(k=>`<option value="${k}">${esc(rcName(k))}</option>`).join('');
+  const c=ids.filter(k=>!isReg(k)), g=ids.filter(isReg);
+  const sel=document.getElementById('fRecip');
+  sel.innerHTML=`<option value="all">전체 수원국(${ids.length}개)</option>${c.length?`<optgroup label="국가">${opt(c)}</optgroup>`:''}${g.length?`<optgroup label="지역·미배분">${opt(g)}</optgroup>`:''}`;
+  sel.value=fRecip;
+}
+function fLabel(){return (fYear==='all'?'2021~2025 합계':fYear+'년')+' · '+SCN[scope]+' · '+(fDonor==='all'?'전체 공여기관':fDonor==='bi'?'양자 공여국 전체':GRPL[fDonor]||D.dn[+fDonor].ko)+(fRecip==='all'?'':' → '+rcName(+fRecip));}
+function fSpec(){const s=Object.assign(scopeSpec(),{years:fYear==='all'?YEARS.slice():[+fYear]});if(fDonor==='bi')s.donorType='양자';else if(fDonor==='mu')s.donorType='다자';else if(fDonor==='dac')s.donorType='DAC';else if(fDonor==='ndac')s.donorType='Non-DAC';else if(fDonor!=='all')s.donors=[D.dn[+fDonor].en];if(fRecip!=='all')s.recipients=[D.rc[+fRecip].en];return s;}
+function drawCond(rs){
+  const ids=[...new Set(rs.map(r=>r.dn))], lab=fLabel();
+  const who=fDonor==='all'?'전체 공여기관':fDonor==='bi'?'양자 공여국 전체':GRPL[fDonor]?GRPL[fDonor]+' 전체':D.dn[+fDonor].ko+` (${D.dn[+fDonor].en} · ${GRPL[dgrp(D.dn[+fDonor])]})`;
+  const names=ids.length<=8&&ids.length>1?ids.map(i=>D.dn[i].ko).join('·'):'';
+  document.getElementById('fCond').innerHTML=`공여기관 <b>${esc(who)}</b> · 보고연도 <b>${fYear==='all'?'2021~2025 합계':fYear+'년'}</b> ${fRecip==='all'?'':` · 수원국 <b>${esc(rcName(+fRecip))}</b>`} · 범위 <b>${SCN[scope]}</b><small>대상 공여기관 ${ids.length}개${names?' ('+esc(names)+')':''} · 신규 약정 ${rs.length.toLocaleString()}건</small>`;
+  const short=(fYear==='all'?'2021~2025':fYear+'년')+' · '+(scope==='R'?'':SCN[scope]+' · ')+(fDonor==='all'?'전체 공여기관':fDonor==='bi'?'양자 전체':GRPL[fDonor]||D.dn[+fDonor].ko)+(fRecip==='all'?'':' → '+rcName(+fRecip));
+  document.querySelectorAll('[data-cond]').forEach(e=>e.textContent=short);
+}
+function drawSector(){
+  const rs=fRows(), agg={};
+  drawCond(rs);
+  for(const r of rs){const g=r.sc<0?'미배분·기타':D.sc[r.sc].g;agg[g]=(agg[g]||0)+r.cm;}
+  const rows=GROUPS.filter(g=>agg[g]&&Math.abs(agg[g])>0.0005).map(g=>[g,agg[g]]).sort((a,b)=>b[1]-a[1]);
+  const tot=rows.reduce((s,[,v])=>s+v,0), pos=rows.filter(([,v])=>v>0), ptot=pos.reduce((s,[,v])=>s+v,0);
+  if(sectorChart)sectorChart.destroy();
+  const cv=document.getElementById('sector');
+  if(!pos.length||!window.Chart){cv.parentElement.style.display='none';}else{cv.parentElement.style.display='';
+  sectorChart=new Chart(cv,{type:'doughnut',data:{labels:pos.map(r=>r[0]),datasets:[{data:pos.map(r=>r[1]),backgroundColor:pos.map(r=>GCOL[r[0]]),borderColor:css('--surface'),borderWidth:2,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.raw)} 백만달러 (${fmt(c.raw/ptot*100)}%)`}}},
+      onClick:(e,els)=>{if(els.length)goSector(pos[els[0].index][0]);}},
+    plugins:[{id:'ct',afterDraw(ch){const {ctx,chartArea:c}=ch,x=(c.left+c.right)/2,y=(c.top+c.bottom)/2;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=css('--text2');ctx.font='12px "Noto Sans KR"';ctx.fillText('약정 합계',x,y-18);
+      ctx.fillStyle=css('--text');ctx.font='700 '+(isMob()?'18px':'22px')+' "Noto Sans KR"';ctx.fillText(fmt(tot,0),x,y+2);
+      ctx.fillStyle=css('--text2');ctx.font='12px "Noto Sans KR"';ctx.fillText('백만달러',x,y+22);ctx.restore();}}]});}
+  const neg=rows.filter(([,v])=>v<0);
+  document.getElementById('sectorTable').innerHTML=rows.length?`<table><thead><tr><th>분야 대분류</th><th class="n">약정액</th><th class="n">비중</th></tr></thead><tbody>${
+    rows.map(([g,v])=>`<tr class="click" data-g="${esc(g)}"><td><i class="sw" style="background:${v>0?GCOL[g]:'transparent'}"></i>${esc(g)}</td><td class="n">${fmt(v)}</td><td class="n">${tot?fmt(v/tot*100):'-'}%</td></tr>`).join('')}
+    <tr><td><b>합계</b></td><td class="n"><b>${fmt(tot)}</b></td><td class="n">100.0%</td></tr></tbody></table>
+    <p class="note">${esc(fLabel())} · 신규 약정(약정액 &gt; 0) 기준 · 분야 대분류는 DAC 섹터(SectorName)를 이 페이지에서 묶은 것입니다.</p>`:'<div class="empty">선택한 조건의 약정 자료가 없습니다.</div>';
+  document.querySelectorAll('#sectorTable tr.click').forEach(tr=>tr.onclick=()=>goSector(tr.dataset.g));
+}
+function goSector(g){runSpec(Object.assign(fSpec(),{minAmount:0.000001,intent:'list',sectorGroups:[g],metric:'cm',sort:'amount',summary:`${fLabel()} · ${g} 분야 차관 사업`}));}
+function drawRecip(){
+  const rs=fRows(), a={};
+  const t3=document.getElementById('recipH');
+  if(scope==='M'){
+    for(const r of rs){const k=r.ch;(a[k]=a[k]||{cm:0,di:0,n:0}).cm+=r.cm;a[k].di+=r.di;a[k].n++;}
+    const ctot=rs.reduce((s,r)=>s+r.cm,0);
+    const rows=Object.entries(a).map(([k,o])=>({k:+k,...o})).filter(o=>o.cm>0.0005).sort((p,q)=>q.cm-p.cm).slice(0,20);
+    if(t3)t3.firstChild.textContent='③ 출연 대상 기구(전달경로)별 신규 약정액 순위 ';
+    document.getElementById('recipTable').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:46px">순위</th><th>출연 대상 기구(원자료 ChannelName)</th><th class="n">신규 약정액</th><th class="n">비중</th><th class="n">신규 약정 건수</th></tr></thead><tbody>${rows.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.k>=0?D.ch[o.k]:'(미상)')}</td><td class="n">${fmt(o.cm)}</td><td class="n">${ctot?fmt(o.cm/ctot*100):'-'}%</td><td class="n">${o.n}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(fLabel())} · 다자기구 앞 출연·신탁기금은 수원국이 지정되지 않은 경우가 많아 출연 대상 기구 기준으로 순위를 매깁니다.</p>`:'<div class="empty">선택한 조건의 다자기구 앞 출연·신탁기금 약정이 없습니다.</div>';
+    return;
+  }
+  if(fRecip!=='all'){
+    const rn=rcName(+fRecip), tot=rs.reduce((s,r)=>s+r.cm,0);
+    if(fDonor!=='all'&&!['bi','dac','ndac','mu'].includes(fDonor)){
+      if(t3)t3.firstChild.textContent='③ 신규 약정 사업 목록 ';
+      const list=[...rs].sort((p,q)=>q.cm-p.cm);
+      document.getElementById('recipTable').innerHTML=list.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:46px">순위</th><th>사업명</th><th>분야</th><th class="n">보고연도</th><th class="n">신규 약정액</th></tr></thead><tbody>${list.map((r,i)=>`<tr class="click" data-i="${r.i}"><td>${i+1}</td><td>${esc(title(r))}</td><td>${r.sc<0?'':esc(D.sc[r.sc].g)}</td><td class="n">${r.y}</td><td class="n">${fmt(r.cm)}</td></tr>`).join('')}</tbody></table></div><p class="note">${esc(fLabel())} · 신규 약정 ${list.length}건, 합계 ${fmt(tot)} 백만달러 · 행을 누르면 사업 상세정보.</p>`:'<div class="empty">선택한 조건의 신규 약정이 없습니다.</div>';
+      document.querySelectorAll('#recipTable tr.click').forEach(tr=>tr.onclick=()=>openModal(+tr.dataset.i));
+      return;
+    }
+    if(t3)t3.firstChild.textContent=`③ ${rn} 앞 공여기관별 신규 약정액 순위 `;
+    for(const r of rs){const k=r.dn;(a[k]=a[k]||{cm:0,n:0}).cm+=r.cm;a[k].n++;}
+    const rows=Object.entries(a).map(([k,o])=>({k:+k,...o})).sort((p,q)=>q.cm-p.cm);
+    document.getElementById('recipTable').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:46px">순위</th><th>공여기관</th><th>구분</th><th class="n">신규 약정액</th><th class="n">비중</th><th class="n">신규 약정 건수</th></tr></thead><tbody>${rows.map((o,i)=>{const d=D.dn[o.k];return `<tr class="click${d.en==='Korea'?' kr':''}" data-d="${o.k}"><td>${i+1}</td><td>${esc(d.ko)}<span class="en">${esc(d.en)}</span></td><td>${GRPL[dgrp(d)]}</td><td class="n">${fmt(o.cm)}</td><td class="n">${tot?fmt(o.cm/tot*100):'-'}%</td><td class="n">${o.n}</td></tr>`;}).join('')}</tbody></table></div><p class="note">${esc(fLabel())} · 합계 ${fmt(tot)} 백만달러 · 행을 누르면 해당 공여기관의 ${esc(rn)} 앞 신규 약정 사업 목록.</p>`:'<div class="empty">선택한 조건의 신규 약정이 없습니다.</div>';
+    document.querySelectorAll('#recipTable tr.click').forEach(tr=>tr.onclick=()=>{const s=fSpec();delete s.donorType;s.donors=[D.dn[+tr.dataset.d].en];runSpec(Object.assign(s,{minAmount:0.000001,intent:'list',metric:'cm',sort:'amount',summary:`${fLabel()} · ${D.dn[+tr.dataset.d].ko} 신규 약정 사업`}));});
+    return;
+  }
+  if(t3)t3.firstChild.textContent='③ 수원국별 신규 약정액 순위(상위 20) ';
+  for(const r of rs){const k=r.rc;(a[k]=a[k]||{cm:0,di:0,n:0}).cm+=r.cm;a[k].di+=r.di;a[k].n++;}
+  const rows=Object.entries(a).map(([k,o])=>({k:+k,...o})).filter(o=>o.cm>0.0005).sort((p,q)=>q.cm-p.cm).slice(0,20);
+  const max=Math.max(...rows.map(o=>o.cm),0.001), rtot=rs.reduce((s,r)=>s+r.cm,0);
+  document.getElementById('recipTable').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th style="width:46px">순위</th><th>수원국</th><th>소득그룹</th><th class="n">신규 약정액</th><th class="n">비중</th><th class="n">신규 약정 건수</th></tr></thead><tbody>${
+    rows.map((o,i)=>{const rc=o.k<0?{ko:'(미상)',en:''}:D.rc[o.k];const ic=R.find(r=>r.rc===o.k&&r.ic>=0);
+      return `<tr class="click" data-r="${o.k}"><td>${i+1}</td><td>${esc(rc.ko)}<span class="en">${esc(rc.en)}</span></td><td>${ic?esc(D.ic[ic.ic].ko):''}</td><td class="n">${fmt(o.cm)}<span class="minibar" style="width:${Math.round(o.cm/max*60)}px"></span></td><td class="n">${rtot?fmt(o.cm/rtot*100):'-'}%</td><td class="n">${o.n.toLocaleString()}</td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">${esc(fLabel())} · 신규 약정액 순(비중은 같은 조건의 신규 약정 합계 ${fmt(rtot)} 대비) · 단위 백만달러 · 행을 누르면 해당 수원국 신규 약정 사업 목록. 소득그룹은 원자료(IncomegroupName) 표기입니다.</p>`:'<div class="empty">선택한 조건의 약정 자료가 없습니다.</div>';
+  document.querySelectorAll('#recipTable tr.click').forEach(tr=>tr.onclick=()=>{const k=+tr.dataset.r;runSpec(Object.assign(fSpec(),{minAmount:0.000001,intent:'list',recipients:k<0?[]:[D.rc[k].en],metric:'cm',sort:'amount',summary:`${fLabel()} · ${k<0?'':D.rc[k].ko} 차관 사업`}));});
+}
+
+/* ===================== ④ 차관 조건 ===================== */
+let tYear='2024';
+let tInc='all';
+const INCS=[['all','전체'],['최빈국(LDC)','최빈국'],['기타 저소득국','기타저소득'],['저중소득국(LMIC)','저중소득'],['고중소득국(UMIC)','고중소득']];
+const INCL={'all':'전체','최빈국(LDC)':'최빈국(LDC)','기타 저소득국':'기타 저소득국','저중소득국(LMIC)':'저중소득국(LMIC)','고중소득국(UMIC)':'고중소득국(UMIC)'};
+function drawTerms(){
+  const y=+tYear, a={};
+  const incOk=r=>tInc==='all'||(r.ic>=0&&D.ic[r.ic].ko===tInc);
+  for(const r of R)if(r.y===y&&r.cm>0&&r.ir!=null&&inScope(r)&&incOk(r)){
+    const o=a[r.dn]=a[r.dn]||{n:0,cm:0,ir:0,irs:0,mtw:0,mt:0,mts:0,mtn:0,grw:0,gr:0,grs:0,grn:0,gew:0,ge:0};
+    o.n++;o.cm+=r.cm;o.ir+=r.ir*r.cm;o.irs+=r.ir;
+    if(r.mt!=null){o.mt+=r.mt*r.cm;o.mtw+=r.cm;o.mts+=r.mt;o.mtn++;}
+    if(r.gr!=null){o.gr+=r.gr*r.cm;o.grw+=r.cm;o.grs+=r.gr;o.grn++;}
+    if(r.ge){o.ge+=r.ge;o.gew+=r.cm;}}
+  const GO={dac:0,ndac:1,mu:2};
+  const rows=Object.entries(a).map(([k,o])=>({k:+k,g:dgrp(D.dn[+k]),...o})).sort((p,q)=>GO[p.g]-GO[q.g]||q.cm-p.cm);
+  const maxIr=Math.max(...rows.map(o=>o.ir/o.cm),0.01);
+  const yrs=(w,ws,s,n)=>(w?fmt(ws/w):'-')+' · '+(n?fmt(s/n):'-')+'년';
+  const il=INCL[tInc];
+  document.getElementById('termsTable').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>공여기관</th><th class="n">대상 건수</th><th class="n">대상 약정액</th><th class="n">금리 가중평균</th><th class="n">금리 단순평균</th><th class="n">만기(가중 · 단순)</th><th class="n">거치기간(가중 · 단순)</th><th class="n">증여등가 비율</th></tr></thead><tbody>${
+    rows.map((o,j)=>{const d=D.dn[o.k],kr=d.en==='Korea',ir=o.ir/o.cm,irs=o.irs/o.n;
+      const hd=(j===0||rows[j-1].g!==o.g)?`<tr class="grp"><td colspan="8">${GRPL[o.g]}</td></tr>`:'';
+      return hd+`<tr class="click${kr?' kr':''}" data-d="${o.k}"><td>${esc(d.ko)}<span class="en">${esc(d.en)}</span></td><td class="n">${o.n}</td><td class="n">${fmt(o.cm)}</td><td class="n"><b>${fmt(ir,2)}%</b><span class="minibar" style="width:${Math.round(ir/maxIr*44)}px"></span></td><td class="n">${fmt(irs,2)}%</td><td class="n">${yrs(o.mtw,o.mt,o.mts,o.mtn)}</td><td class="n">${yrs(o.grw,o.gr,o.grs,o.grn)}</td><td class="n">${o.gew?fmt(o.ge/o.gew*100)+'%':'-'}</td></tr>`;}).join('')}</tbody></table></div><p class="note">${y}년 · 수원국 소득그룹 ${esc(il)} · ${SCN[scope]} · 금리를 보고한 신규 약정 ${rows.reduce((s,o)=>s+o.n,0).toLocaleString()}건 기준 · 행을 누르면 해당 사업 목록</p>`:`<div class="empty">${y}년 ${esc(il)} 대상 신규 약정 중 금리를 보고한 건이 없습니다.</div>`;
+  document.querySelectorAll('#termsTable tr.click').forEach(tr=>tr.onclick=()=>runSpec({...scopeSpec(),intent:'list',years:[y],donors:[D.dn[+tr.dataset.d].en],incomes:tInc==='all'?[]:[tInc],minAmount:0.000001,metric:'cm',sort:'amount',summary:`${y}년 ${D.dn[+tr.dataset.d].ko} 신규 약정 사업${tInc==='all'?'':' · '+il}`}));
+}
+
+function initDash(){
+  seg(document.getElementById('scopeSeg'),[['R','수원국 앞 차관'],['M','다자기구 앞 출연·기금'],['A','전체']],scope,setScope);
+  drawCls();
+  drawCoverage();
+  const yo=YEARS.map(y=>[String(y),y+'년']);
+  seg(document.getElementById('dnYear'),yo,dnYear,k=>{dnYear=k;drawDonors();});
+  seg(document.getElementById('dnMet'),[['cm','약정'],['ge','증여등가'],['di','지출'],['nd','순지출']],dnMet,k=>{dnMet=k;drawDonors();});
+  seg(document.getElementById('fYear'),[...yo,['all','전체']],fYear,k=>{fYear=k;buildDonorSel();buildRecipSel();drawSector();drawRecip();fitAux();});
+  const ty=YEARS.filter(y=>R.some(r=>r.y===y&&r.cm>0&&r.ir!=null));
+  seg(document.getElementById('tYear'),ty.map(y=>[String(y),y+'년']),tYear,k=>{tYear=k;drawTerms();});
+  seg(document.getElementById('tInc'),INCS,tInc,k=>{tInc=k;drawTerms();});
+  buildDonorSel();buildRecipSel();
+  document.getElementById('fDonor').onchange=e=>{fDonor=e.target.value;buildRecipSel();drawSector();drawRecip();};
+  document.getElementById('fRecip').onchange=e=>{fRecip=e.target.value;drawSector();drawRecip();};
+  drawDonors();drawSector();drawRecip();drawTerms();
+  seg(document.getElementById('agYear'),YEARS.map(y=>[String(y),y+'년']),agYear,k=>{agYear=k;drawAG();});
+  seg(document.getElementById('agMet'),[['di','지출'],['cm','약정']],agMet,k=>{agMet=k;drawAG();});
+  drawAG();fitAux();
+}
+function buildDonorSel(){
+  const yf=fYear==='all'?()=>true:r=>r.y===+fYear, ids=[...new Set(R.filter(r=>yf(r)&&r.cm>0&&inScope(r)).map(r=>r.dn))];
+  const opt=g=>ids.filter(i=>dgrp(D.dn[i])===g).sort((a,b)=>D.dn[a].ko.localeCompare(D.dn[b].ko,'ko')).map(i=>`<option value="${i}">${esc(D.dn[i].ko)}</option>`).join('');
+  if(!['all','bi','dac','ndac','mu'].includes(fDonor)&&!ids.includes(+fDonor))fDonor='all';
+  const sel=document.getElementById('fDonor');
+  sel.innerHTML=`<option value="all">전체 공여기관</option><option value="bi">양자 공여국 전체</option><option value="dac">DAC 회원국 전체</option><option value="ndac">Non-DAC 국가 전체</option><option value="mu">다자기관 전체</option><optgroup label="DAC 회원국">${opt('dac')}</optgroup><optgroup label="Non-DAC 국가">${opt('ndac')}</optgroup><optgroup label="다자기관">${opt('mu')}</optgroup>`;
+  sel.value=fDonor;
+}
+let lastMob=null;
+window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{fitAux();const m=isMob();if(R.length&&m!==lastMob){lastMob=m;drawSector();}},200);});
+
+function setFoot(){
+  document.getElementById('foot').innerHTML=`자료: OECD CRS(Creditor Reporting System) 원자료 — 사업 검색과 ①~④는 연도별 CRS 전체 자료(텍스트 파일 2021~2025) 중 ODA Loans 부분(2021년 29,487행, 2022년 31,293행, 2023년 29,311행, 2024년 32,143행, 2025년 65행)에서 약정·지출·회수·증여등가·미상환잔액이 모두 0인 종결 건 2,179행을 뺀 ${R.length.toLocaleString()}행입니다. 사업 검색은 사업명·짧은 설명·세부 목적에서 찾으며, 긴 설명은 상세정보를 열 때 불러옵니다. ⑤ 참고표는 같은 원자료의 ODA Grants(무상) 행 중 대상 기관 보고분을 원조유형별로 합산한 것입니다. 항목 정의는 OECD DAC·CRS 코드북을 따릅니다. 금액은 원자료 USD 항목(백만달러, 경상가격)을 그대로 합산했으며 음수 약정은 감액·취소를 뜻합니다.<br>`+
+  `공여기관·수원국·지역·소득그룹·분야의 국문명과 분야 대분류는 이 페이지에서 붙인 것이고, 사업명·설명은 원문(영어 등) 그대로입니다.<br>`+
+  `양자·다자 구분은 공여기관 기준(국가·EU 기관 = 양자, 국제기구 = 다자)이며, 원자료의 Bi_Multi 값은 상세정보에 따로 표시합니다. 양자 중 DAC 회원국 여부는 현재 DAC 회원 33개(EU 포함, 2025년 3월 라트비아 가입 기준)를 2021~2025년 전체에 동일하게 적용했습니다(에스토니아 2023년 7월·라트비아 2025년 3월 가입). 그 밖의 양자 공여국(사우디아라비아·쿠웨이트·아랍에미리트·카타르·튀르키예·태국·대만 등)은 Non-DAC 국가로 분류했습니다.`;
+}
+
+
+
+/* ===================== ⑤ 유상원조기관 무상 보고분 ===================== */
+let agYear='2024',agMet='di';
+const AGC=[['G','행정비(G01)'],['H','개발인식 제고(H)'],['D','기술협력(D01·D02)'],['C','사업형(C01)'],['O','기타(예산지원·기금·장학 등)']];
+function drawAG(){
+  if(!AG)return;
+  const y=+agYear, m=agMet==='di'?4:3, lm=agMet==='di'?3:2, a={};
+  for(const r of AG.grants)if(r[0]===y){const o=a[r[1]]=a[r[1]]||{G:0,H:0,D:0,C:0,O:0,t:0,n:0,l:0};o[r[2]]+=r[m];o.t+=r[m];o.n+=r[5];}
+  for(const r of AG.loans)if(r[0]===y){const o=a[r[1]]=a[r[1]]||{G:0,H:0,D:0,C:0,O:0,t:0,n:0,l:0};o.l+=r[lm];}
+  const rows=Object.entries(a).map(([k,o])=>({k:+k,...o})).filter(o=>Math.abs(o.t)>0.0005).sort((p,q)=>q.t-p.t);
+  const none=AG.agencies.length-rows.length, mn=agMet==='di'?'지출':'약정';
+  const f=v=>Math.abs(v)<0.0005?'–':fmt(v,v<1?2:1);
+  document.getElementById('agTable').innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>공여국 · 기관</th>${AGC.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">무상 합계</th><th class="n">차관 ${mn}(참고)</th><th class="n">무상 비중</th></tr></thead><tbody>${
+    rows.map(o=>{const A=AG.agencies[o.k],kr=A.d==='Korea',tt=o.t+o.l;
+      return `<tr class="${kr?'kr':''}"><td>${esc(A.dko)} · ${esc(A.ako||A.a)}${A.ako?`<span class="en">${esc(A.a)}</span>`:''}</td>${AGC.map(([g])=>`<td class="n">${f(o[g])}</td>`).join('')}<td class="n"><b>${f(o.t)}</b></td><td class="n">${f(o.l)}</td><td class="n">${tt>0?fmt(o.t/tt*100)+'%':'-'}</td></tr>`;}).join('')}</tbody></table></div>`:'<div class="empty">이 연도에는 해당 기관의 무상 보고분이 없습니다.</div>';
+  document.getElementById('agNote').textContent=`${y}년 ${mn} 기준 · 단위 백만달러 · 무상 보고가 있는 기관 ${rows.length}개 표시(무상 보고 없는 기관 ${none}개 제외). 대상 기관: 원자료 기관명(AgencyName) 기준으로 2021~2024년 ODA 지출(차관+무상) 중 차관이 50% 이상인 양자 기관 ${AG.agencies.length}개(일본 JICA, 독일 KfW, 프랑스 AFD, 한국수출입은행 등). 무상 원조를 주로 하는 부처(EU 집행위원회, 독일 BMZ 등)는 차관을 일부 보고했더라도 제외했습니다. 무상 비중 = 무상 합계 ÷ (무상 합계 + 차관 ${mn}). 이 표의 금액은 ①~④ 차관 통계에 포함되지 않습니다.${y===2025?' 2025년은 OECD가 일부 기관 보고분만 공개한 상태입니다.':''}`;
+}
+/* ===================== 검색 ===================== */
+const EX_LIST=['2024년 한국 방글라데시 차관 사업','일본 베트남 철도','IDA 최빈국 보건 사업 상위 10개','ADB 캄보디아 상수도'];
+const EX_AGG=['2023년 차관 성격별 약정액','2023년 다자기구 앞 출연 공여기관별 약정액','2024년 Non-DAC 국가 공여기관별 약정액 순위','2024년 공여기관 구분별 약정액','2023년 다자기관 분야별 약정액','한국 수원국별 약정액','IMF 연도별 지출액'];
+function initSearch(){
+  const ex=a=>a.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+  document.getElementById('examples').innerHTML=`<div class="exrow"><span class="exl">개별 사업 찾기</span>${ex(EX_LIST)}</div><div class="exrow"><span class="exl">집계·순위</span>${ex(EX_AGG)}</div>`;
+  document.getElementById('examples').onclick=e=>{const b=e.target.closest('button');if(b){document.getElementById('q').value=b.textContent;search();}};
+  document.getElementById('sform').onsubmit=e=>{e.preventDefault();search();};
+  setMode();
+  if(window.claude&&claude.use) claude.use('sample').then(s=>{sample=s;setMode();}).catch(()=>{});
+}
+function setMode(){document.getElementById('mode').textContent=sample?'자연어 해석: Claude가 질문을 검색 조건으로 변환 → 결과는 원자료에서 직접 계산':'자연어 해석: 키워드 규칙 기반 (결과는 원자료에서 직접 계산)';}
+
+function schemaPrompt(q){
+  const L=a=>a.join(' | ');
+  return `당신은 OECD CRS ODA 차관 데이터베이스의 질의 해석기입니다. 사용자의 질문을 아래 JSON 검색 조건으로만 변환하세요. 데이터를 지어내지 말고, 설명 없이 JSON 객체 하나만 출력하세요.
+
+데이터: 공여기관이 보고한 ODA 차관 레코드(보고연도 2021~2025). 금액 단위 백만달러.
+허용 값(영문 철자 그대로 사용, 괄호 안은 국문명):
+- years: 2021|2022|2023|2024|2025
+- donors: ${L(D.dn.map(d=>`${d.en}(${d.ko})`))}
+- donorType: "양자"(양자 전체) | "DAC"(DAC 회원국) | "Non-DAC"(Non-DAC 국가, 비DAC 포함) | "다자" | null
+- recipients: ${L(D.rc.map(d=>`${d.en}(${d.ko})`))}
+- regions: ${L(D.rg.map(d=>d.ko))}
+- incomes: ${L(D.ic.map(d=>d.ko))}
+- sectorGroups: ${L(GROUPS)}
+- aidTypes: ${L([...new Set(D.at.map(a=>a.ko))])}
+- loanClass: 배열, "B"(수원국 앞 양자차관) | "V"(다자기구 경유 양자차관) | "M"(다자기구 앞 출연·신탁기금) | "X"(다자기관 자체 차관). "신탁기금","출연","다자기구 앞" → ["M"]
+- metric: "cm"(약정액) | "di"(지출액) | "nd"(순지출액) | "rv"(회수액) | "ge"(증여등가액)
+- groupBy: null | "loanClass"(차관 성격별) | "donor" | "donorGroup"(DAC 회원국·Non-DAC 국가·다자기관 구분). "Non-DAC 국가별"처럼 공여 측 국가를 묶는 표현은 "donor" | "recipient" | "sector" | "purpose" | "year" | "region" | "income" | "aidType" | "agency"
+
+출력 형식:
+{"intent":"list"|"aggregate","years":[],"donors":[],"donorType":null,"recipients":[],"regions":[],"incomes":[],"sectorGroups":[],"purposeText":[],"aidTypes":[],"keywords":[[]],"markers":[],"minAmount":null,"metric":"cm","loanClass":[],"groupBy":null,"sort":"amount"|"year"|"name","order":"desc"|"asc","limit":null,"summary":""}
+
+규칙:
+- 사업명·시설·주제어는 영어 원문에서 찾으므로 keywords에 영어 동의어로 넣으세요. 예: 철도 → [["railway","rail","metro"]], 병원 → [["hospital"]]. 하위 배열끼리는 AND, 배열 안은 OR.
+- "한국", "EDCF", "수출입은행", "수은" → donors ["Korea"]. "JICA" → "Japan", "세계은행"/"IDA" → "International Development Association", "KfW" → "Germany", "AFD" → "France".
+- 세부 목적(예: "Road transport", "Water supply")은 purposeText(영문 부분일치)에 넣을 수 있습니다.
+- "~별", "순위", "합계", "얼마", "비중" 등 집계 질문 → intent "aggregate"와 적절한 groupBy. 단일 합계는 groupBy "year".
+- "상위 N" → limit N, sort "amount". 금액 언급이 없으면 metric "cm"; "지출"이면 "di", "순지출"이면 "nd".
+- markers: "gender"(성평등), "environment"(환경), "climate_mitigation", "climate_adaptation" 중 해당 시에만.
+- summary: 해석한 조건을 한국어 한 문장으로.
+
+질문: ${q}`;
+}
+async function search(){
+  const q=document.getElementById('q').value.trim(); if(!q||!R.length)return;
+  const box=document.getElementById('results'); box.style.display='block';
+  box.innerHTML='<div class="loading">질문을 해석하는 중…</div>';
+  document.getElementById('go').disabled=true;
+  let spec=null,via='규칙';
+  if(sample){try{const res=await sample(schemaPrompt(q),{modelTier:'default'});const m=(res.text||'').match(/\{[\s\S]*\}/);if(m){spec=JSON.parse(m[0]);via='Claude';}}
+    catch(e){if(e&&e.code==='not_granted'){sample=null;setMode();}}}
+  if(!spec)spec=ruleParse(q);
+  document.getElementById('go').disabled=false;
+  runSpec(spec,via);
+}
+
+/* ---- 규칙 기반 파서 ---- */
+const DN_ALIAS=[[/한국|edcf|수출입은행|수은|korea/i,'Korea'],[/일본|jica|japan/i,'Japan'],[/세계은행|\bida\b|국제개발협회/i,'International Development Association'],[/\badb\b|아시아개발은행/i,'Asian Development Bank'],[/독일|kfw/i,'Germany'],[/프랑스|\bafd\b/i,'France'],[/\bimf\b/i,'IMF (Concessional Trust Funds)'],[/\bidb\b|미주개발은행/i,'Inter-American Development Bank'],[/\bgcf\b|녹색기후기금/i,'Green Climate Fund'],[/\bifad\b/i,'IFAD'],[/\beu\b|유럽연합/i,'EU Institutions'],[/아프리카개발기금|\bafdf\b/i,'African Development Fund'],[/opec/i,'OPEC Fund for International Development'],[/이슬람개발은행|isdb/i,'Islamic Development Bank']];
+const KW_ALIAS={'철도':['railway','rail','metro'],'지하철':['metro','subway'],'도로':['road','highway'],'고속도로':['highway','expressway'],'교량':['bridge'],'다리':['bridge'],'공항':['airport'],'항만':['port','harbour','harbor'],'병원':['hospital'],'학교':['school'],'대학':['university'],'상수도':['water supply'],'하수':['sewer','sewerage','wastewater','sanitation'],'관개':['irrigation'],'태양광':['solar'],'풍력':['wind'],'수력':['hydro'],'송전':['transmission'],'배전':['distribution'],'전력':['power','electricity'],'발전':['power plant','generation'],'홍수':['flood'],'기후':['climate'],'백신':['vaccine'],'코로나':['covid'],'예산지원':['budget support'],'정책차관':['policy','development policy'],'중소기업':['sme','small and medium'],'신용공여':['line of credit','credit line'],'주택':['housing'],'디지털':['digital'],'교육':['education']};
+const SEC_KW={'교육':'교육','보건':'보건·인구','의료':'보건·인구','식수':'식수·위생','위생':'식수·위생','교통':'교통·물류','물류':'교통·물류','통신':'통신·ICT','ict':'통신·ICT','에너지':'에너지','금융':'금융·비즈니스','농업':'농림수산','농림':'농림수산','수산':'농림수산','산업':'산업·광업·건설','광업':'산업·광업·건설','무역':'무역·관광','관광':'무역·관광','환경':'환경·다분야','인도적':'인도적 지원','재난':'인도적 지원','채무':'채무 관련','공공행정':'공공행정·시민사회','거버넌스':'공공행정·시민사회'};
+function ruleParse(q){
+  const s={intent:'list',years:[],donors:[],donorType:null,recipients:[],regions:[],incomes:[],sectorGroups:[],purposeText:[],aidTypes:[],keywords:[],markers:[],metric:'cm',groupBy:null,sort:'amount',order:'desc',limit:null};
+  let rest=' '+q+' ';
+  (q.match(/20(2[1-5])/g)||[]).forEach(y=>s.years.push(+y)); rest=rest.replace(/20\d\d\s*년?/g,' ');
+  {const q2=q.replace(/다자기구\s*(앞|경유)?/g,' ');if(/비\s*dac|non-?dac/i.test(q2))s.donorType='Non-DAC'; else if(/dac/i.test(q2)&&!/dac\s*통계/i.test(q2))s.donorType='DAC'; else if(/양자/.test(q2))s.donorType='양자'; else if(/다자/.test(q2))s.donorType='다자';}
+  rest=rest.replace(/(비\s*dac|non-?dac|dac)\s*(회원국|국가)?\s*(공여기관|공여국)?별?/gi,' ').replace(/양자|다자(?!기구)(기관)?/g,' ');
+  DN_ALIAS.forEach(([re,v])=>{if(re.test(rest)){s.donors.push(v);rest=rest.replace(re,' ');}});
+  D.dn.forEach(d=>{const b=d.ko.replace(/\(.*\)/,'');if(b.length>1&&rest.includes(b)&&!s.donors.includes(d.en)){s.donors.push(d.en);rest=rest.split(b).join(' ');}});
+  [...D.rc].sort((a,b)=>b.ko.length-a.ko.length).forEach(c=>{if(c.ko.length>=2&&rest.includes(c.ko)){s.recipients.push(c.en);rest=rest.split(c.ko).join(' ');}
+    else if(c.en.length>3){const re=new RegExp('\\b'+c.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');if(re.test(rest)){s.recipients.push(c.en);rest=rest.replace(re,' ');}}});
+  const INC=[[/최빈국|ldc/i,'최빈국(LDC)'],[/저중소득|lmic/i,'저중소득국(LMIC)'],[/고중소득|umic/i,'고중소득국(UMIC)']];
+  INC.forEach(([re,v])=>{if(re.test(rest)){s.incomes.push(v);rest=rest.replace(re,' ');}});
+  D.rg.forEach(r=>{if(r.ko.length>=2&&rest.includes(r.ko)){s.regions.push(r.ko);rest=rest.split(r.ko).join(' ');}});
+  if(/아프리카/.test(rest)&&!s.regions.length){s.regions.push('아프리카');rest=rest.replace(/아프리카/g,' ');}
+  if(/신탁기금|출연|다자기구\s*앞/.test(q))s.loanClass=['M']; else if(/경유/.test(q))s.loanClass=['V']; else if(/수원국\s*앞/.test(q))s.loanClass=['B','V','X'];
+  rest=rest.replace(/신탁기금|출연|다자기구\s*앞|경유|수원국\s*앞/g,' ');
+  if(/성평등|젠더/.test(q))s.markers.push('gender');
+  if(/기후.*적응/.test(q))s.markers.push('climate_adaptation'); else if(/기후.*(완화|감축)/.test(q))s.markers.push('climate_mitigation');
+  else if(/기후/.test(q)){s.markers.push('climate_mitigation','climate_adaptation');s.markersAny=true;}
+  rest=rest.replace(/기후변화|기후|적응|완화|감축|성평등|젠더/g,' ');
+  if(/순지출/.test(q))s.metric='nd';else if(/증여등가/.test(q))s.metric='ge';else if(/회수|상환/.test(q))s.metric='rv';else if(/지출|집행/.test(q))s.metric='di';
+  const tm=q.match(/(?:상위|top|탑)\s*(\d+)/i)||q.match(/(\d+)\s*(?:개|건|위)/); if(tm)s.limit=+tm[1];
+  const gb=[[/성격별/,'loanClass'],[/구분별|유형별\s*공여|dac\s*여부/i,'donorGroup'],[/공여국별|공여기관별|기관별|공여자별/,'donor'],[/수원국별|국가별|나라별/,'recipient'],[/분야별|섹터별/,'sector'],[/목적별|세부분야별/,'purpose'],[/연도별|년도별|추이/,'year'],[/지역별|대륙별/,'region'],[/소득그룹별|소득별/,'income'],[/유형별/,'aidType']];
+  if(/dac\s*(회원국|국가)\s*(공여기관|공여국)?별/i.test(q)){s.groupBy='donor';s.intent='aggregate';}
+  else for(const [re,g] of gb)if(re.test(q)){s.groupBy=g;s.intent='aggregate';break;}
+  if(!s.groupBy&&/순위|랭킹/.test(q)){s.groupBy=s.recipients.length?'donor':'recipient';s.intent='aggregate';}
+  if(!s.groupBy&&/합계|총액|얼마|규모/.test(q)){s.groupBy='year';s.intent='aggregate';}
+  rest=rest.replace(/성격별|구분별|공여국별|공여기관별|기관별|공여자별|수원국별|국가별|나라별|분야별|섹터별|목적별|세부분야별|연도별|년도별|지역별|대륙별|소득그룹별|소득별|유형별|추이|순위|랭킹|합계|총액|규모|얼마|상위|top|탑|\d+\s*(개|건|위)?|약정액|약정|순지출액|순지출|지출액|지출|집행|회수|증여등가액|금액|공여국|공여기관/gi,' ');
+  let toks=rest.split(/[\s,·/]+/).filter(Boolean).map(t=>(KW_ALIAS[t]||SEC_KW[t.toLowerCase()])?t:t.replace(/(으로|에서|에게|관련|에|의|을|를|은|는|이|가|와|과|도|및|한)$/,'')).map(t=>(KW_ALIAS[t]||SEC_KW[t.toLowerCase()])?t:t.replace(/(으로|에서|에게|관련|에|의|을|를|은|는|이|가|와|과|도|및|한)$/,'')).filter(Boolean);
+  const STOP=new Set(['사업','사업들','프로젝트','차관','알려줘','보여줘','찾아줘','정보','중','대한','지원','현황','목록','리스트','어떤','있나','뭐','대해','년','분야','어디','가장','큰','많은','전체','모든','oda','국가','나라','기관','약정한','지원한','몇','건','개','loan','loans']);
+  toks=toks.filter(t=>!STOP.has(t.toLowerCase()));
+  toks.forEach(t=>{const lw=t.toLowerCase();
+    if(SEC_KW[lw]&&!KW_ALIAS[lw]){if(!s.sectorGroups.includes(SEC_KW[lw]))s.sectorGroups.push(SEC_KW[lw]);}
+    else if(KW_ALIAS[t])s.keywords.push(KW_ALIAS[t]);
+    else s.keywords.push([t]);});
+  return s;
+}
+
+/* ---- 조건 검증·매칭 ---- */
+function validate(s){
+  const w=[];
+  const chk=(arr,list,label,key='en',partial=false)=>(arr||[]).filter(v=>{const ok=list.some(d=>partial?(d[key]||'').includes(v):d[key]===v);if(!ok)w.push(`${label} '${v}' 은(는) 자료에 없어 제외`);return ok;});
+  s.years=(s.years||[]).map(Number).filter(y=>{const ok=YEARS.includes(y);if(!ok)w.push(`${y}년 자료 없음(2021~2025만 보유)`);return ok;});
+  s.donors=chk(s.donors,D.dn,'공여기관');
+  s.recipients=chk(s.recipients,D.rc,'수원국');
+  s.regions=chk(s.regions,D.rg,'지역','ko',true);
+  s.incomes=chk(s.incomes,D.ic,'소득그룹','ko');
+  s.sectorGroups=(s.sectorGroups||[]).filter(g=>{const ok=GROUPS.includes(g);if(!ok)w.push(`분야 '${g}' 제외`);return ok;});
+  s.aidTypes=chk(s.aidTypes,D.at,'원조유형','ko');
+  s.purposeText=s.purposeText||[];
+  s.loanClass=(s.loanClass||[]).filter(k=>CLN[k]);
+  s.keywords=(s.keywords||[]).map(g=>Array.isArray(g)?g:[g]).filter(g=>g.length&&g.some(Boolean));
+  if(!MET[s.metric])s.metric='cm';
+  if(s.donorType&&!['양자','다자','DAC','Non-DAC'].includes(s.donorType))s.donorType=null;
+  return w;
+}
+function match(r,s){
+  if(s.years.length&&!s.years.includes(r.y))return false;
+  if(s.loanClass&&s.loanClass.length&&!s.loanClass.includes(r.cl))return false;
+  if(s.donorType==='양자'&&!isBi(r))return false; if(s.donorType==='다자'&&isBi(r))return false; if(s.donorType==='DAC'&&rg3(r)!=='dac')return false; if(s.donorType==='Non-DAC'&&rg3(r)!=='ndac')return false;
+  if(s.donors.length&&!s.donors.includes(D.dn[r.dn].en))return false;
+  if(s.recipients.length&&(r.rc<0||!s.recipients.includes(D.rc[r.rc].en)))return false;
+  if(s.regions.length&&(r.rg<0||!s.regions.some(x=>D.rg[r.rg].ko.includes(x))))return false;
+  if(s.incomes.length&&(r.ic<0||!s.incomes.includes(D.ic[r.ic].ko)))return false;
+  if(s.sectorGroups.length&&!s.sectorGroups.includes(r.sc<0?'미배분·기타':D.sc[r.sc].g))return false;
+  if(s.aidTypes.length&&(r.at<0||!s.aidTypes.includes(D.at[r.at].ko)))return false;
+  if(s.purposeText.length&&(r.pu<0||!s.purposeText.some(x=>D.pu[r.pu].toLowerCase().includes(String(x).toLowerCase()))))return false;
+  const mk=s.markers||[];
+  if(mk.length){const f={gender:r.mg>0,environment:r.me>0,climate_mitigation:r.mm>0,climate_adaptation:r.ma>0};
+    if(s.markersAny?!mk.some(k=>f[k]):!mk.every(k=>f[k]))return false;}
+  if(s.minAmount!=null&&!(r[s.metric]>=s.minAmount))return false;
+  if(s.keywords.length){
+    const hay=((T[r.tt]||'')+' '+(T[r.sd]||'')+' '+(r.pu>=0?D.pu[r.pu]:'')).toLowerCase();
+    for(const g of s.keywords)if(!g.some(k=>k&&hay.includes(String(k).toLowerCase())))return false;}
+  return true;
+}
+const GB={loanClass:['차관 성격',r=>CLN[r.cl]],donorGroup:['공여기관 구분',r=>GRPL[rg3(r)]],donor:['공여기관',r=>dnK(r)],recipient:['수원국',r=>rcK(r)],sector:['분야 대분류',r=>r.sc<0?'미배분·기타':D.sc[r.sc].g],purpose:['세부 목적',r=>r.pu<0?'(미상)':D.pu[r.pu]],year:['보고연도',r=>r.y],region:['지역',r=>r.rg<0?'(미상)':D.rg[r.rg].ko],income:['소득그룹',r=>r.ic<0?'(미상)':D.ic[r.ic].ko],aidType:['원조유형',r=>r.at<0?'(미상)':D.at[r.at].ko],agency:['집행기관',r=>r.ag<0?'(미상)':D.ag[r.ag]]};
+const DRILL={loanClass:(s,k)=>{const c=Object.keys(CLN).find(x=>CLN[x]===k);s.loanClass=c?[c]:[];},donorGroup:(s,k)=>{s.donorType={[GRPL.dac]:'DAC',[GRPL.ndac]:'Non-DAC',[GRPL.mu]:'다자'}[k];},donor:(s,k)=>{const d=D.dn.find(x=>x.ko===k);s.donors=d?[d.en]:[];},recipient:(s,k)=>{const d=D.rc.find(x=>x.ko===k);s.recipients=d?[d.en]:[];},sector:(s,k)=>s.sectorGroups=[k],purpose:(s,k)=>s.purposeText=[k],year:(s,k)=>s.years=[+k],region:(s,k)=>s.regions=[k],income:(s,k)=>s.incomes=[k],aidType:(s,k)=>s.aidTypes=[k],agency:(s,k)=>s.agencyExact=k};
+
+let lastList=[],shown=0,curSpec=null;
+function runSpec(spec,via){
+  const box=document.getElementById('results'); box.style.display='block';
+  spec=Object.assign({intent:'list',years:[],donors:[],donorType:null,recipients:[],regions:[],incomes:[],sectorGroups:[],purposeText:[],aidTypes:[],keywords:[],markers:[],metric:'cm',groupBy:null,sort:'amount',order:'desc',limit:null},spec);
+  const warn=validate(spec); curSpec=spec;
+  const m=spec.metric;
+  const rs=R.filter(r=>match(r,spec)&&(!spec.agencyExact||D.ag[r.ag]===spec.agencyExact));
+  const tags=[];
+  tags.push(spec.years.length?spec.years.join('·')+'년':'2021~2025 전체');
+  if(spec.donorType)tags.push({DAC:'DAC 회원국','Non-DAC':'Non-DAC 국가'}[spec.donorType]||spec.donorType);
+  spec.donors.forEach(e=>tags.push(D.dn.find(d=>d.en===e).ko)); spec.recipients.forEach(e=>tags.push(D.rc.find(d=>d.en===e).ko));
+  spec.regions.forEach(a=>tags.push('지역: '+a)); spec.incomes.forEach(a=>tags.push(a)); spec.sectorGroups.forEach(a=>tags.push('분야: '+a));
+  spec.purposeText.forEach(a=>tags.push('세부 목적: '+a));
+  if(spec.loanClass&&spec.loanClass.length)tags.push('차관 성격: '+(spec.loanClass.length===3?'수원국 앞 차관':spec.loanClass.map(k=>CLN[k]).join('·'))); spec.aidTypes.forEach(a=>tags.push(a)); if(spec.agencyExact)tags.push('집행기관: '+spec.agencyExact);
+  (spec.markers||[]).forEach(k=>tags.push({gender:'성평등 마커',environment:'환경 마커',climate_mitigation:'기후 완화 마커',climate_adaptation:'기후 적응 마커'}[k]||k));
+  spec.keywords.forEach(g=>tags.push('키워드: '+g.join(' 또는 ')));
+  if(spec.groupBy&&GB[spec.groupBy])tags.push(GB[spec.groupBy][0]+'별 집계');
+  if(spec.minAmount!=null&&spec.minAmount<0.001&&m==='cm')tags.push('신규 약정(약정액 > 0)만');
+  tags.push('지표: '+MET[m]); if(spec.limit)tags.push('상위 '+spec.limit);
+  const BACK=`<button class="btn" type="button" data-back>← 처음 화면으로</button>`;
+  let html=`<div class="rbar"><h2>검색 결과</h2>${BACK}</div><div class="interp"><span class="lbl">${via?`해석(${via})`:'조건'}</span>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${warn.map(w=>`<span class="tag warn">${esc(w)}</span>`).join('')}</div>`;
+  if(spec.summary)html+=`<div class="note" style="margin:-4px 0 8px">${esc(spec.summary)}</div>`;
+  const tot=rs.reduce((s,r)=>s+r[m],0);
+  const yrs=spec.years.length?spec.years:YEARS;
+  const covWarn=(yrs.some(y=>y>=2025))?`<p class="note">※ 2025년은 OECD가 일부 기관 보고분만 공개한 상태여서, 해당 연도 결과가 비어 있거나 적을 수 있습니다(하단 주석 참조).</p>`:'';
+  if(!rs.length){box.innerHTML=html+`<div class="empty">조건에 맞는 레코드가 원자료에 없습니다. 조건을 줄이거나 다른 표현으로 검색해 보세요.</div>${covWarn}`;bindBack();box.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(spec.intent==='aggregate'&&spec.groupBy&&GB[spec.groupBy]){
+    const [lab,fn]=GB[spec.groupBy],a={};
+    rs.forEach(r=>{const k=fn(r);(a[k]=a[k]||{v:0,n:0}).v+=r[m];a[k].n++;});
+    let rows=Object.entries(a);
+    rows.sort(spec.groupBy==='year'?(x,y)=>x[0]-y[0]:(x,y)=>(spec.order==='asc'?1:-1)*(x[1].v-y[1].v));
+    if(spec.limit)rows=rows.slice(0,spec.limit);
+    html+=`<div class="answer">조건에 맞는 레코드 <b>${rs.length.toLocaleString()}건</b>, ${MET[m]} 합계 <b>${fmt(tot,2)}</b> 백만달러</div>
+    <div class="scroll"><table><thead><tr>${spec.groupBy==='year'?'':'<th style="width:46px">순위</th>'}<th>${lab}</th><th class="n">건수</th><th class="n">${MET[m]}</th><th class="n">비중</th></tr></thead><tbody>${
+      rows.map(([k,o],i)=>`<tr class="click" data-k="${esc(k)}">${spec.groupBy==='year'?'':`<td>${i+1}</td>`}<td>${esc(k)}</td><td class="n">${o.n.toLocaleString()}</td><td class="n">${fmt(o.v,2)}</td><td class="n">${tot?fmt(o.v/tot*100):'-'}%</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">행을 누르면 해당 항목의 개별 사업 목록을 볼 수 있습니다.</p>${covWarn}<div class="backbar">${BACK}</div>`;
+    box.innerHTML=html;bindBack();
+    box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const ns=JSON.parse(JSON.stringify(spec));ns.intent='list';ns.groupBy=null;ns.limit=null;ns.summary='';DRILL[spec.groupBy](ns,tr.dataset.k);runSpec(ns);});
+  } else {
+    let list=[...rs]; const so=spec.order==='asc'?1:-1;
+    if(spec.sort==='year')list.sort((a,b)=>b.y-a.y||b[m]-a[m]);
+    else if(spec.sort==='name')list.sort((a,b)=>title(a).localeCompare(title(b)));
+    else list.sort((a,b)=>so*(a[m]-b[m]));
+    if(spec.limit)list=list.slice(0,spec.limit);
+    lastList=list;shown=0;
+    html+=`<div class="answer">조건에 맞는 레코드 <b>${rs.length.toLocaleString()}건</b>${spec.limit?` 중 상위 ${list.length}건`:''} · ${MET[m]} 합계 <b>${fmt(tot,2)}</b> 백만달러 <span class="note">(사업명을 누르면 상세정보)</span></div>
+    <ul class="plist" id="plist"><li class="hd"><span class="nm">사업명 · 수원국</span><span class="c-dn">공여기관</span><span class="c-amt">${MET[m]}</span><span class="c-yr">보고연도</span></li></ul><div class="more" id="more"></div>${covWarn}<div class="backbar">${BACK}</div>`;
+    box.innerHTML=html;bindBack();moreList();
+  }
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function bindBack(){document.querySelectorAll('#results [data-back]').forEach(b=>b.onclick=goHome);}
+function goHome(){const box=document.getElementById('results');box.style.display='none';box.innerHTML='';document.getElementById('q').value='';window.scrollTo({top:0,behavior:'smooth'});}
+function moreList(){
+  const ul=document.getElementById('plist'),n=Math.min(shown+50,lastList.length),m=curSpec.metric;
+  ul.insertAdjacentHTML('beforeend',lastList.slice(shown,n).map(r=>`<li data-i="${r.i}"><span class="nm">${esc(title(r))}<small>${esc(rcK(r))}</small></span><span class="c-dn"><span class="badge${isKR(r)?' kr':''}">${esc(dnK(r))}</span></span><span class="c-amt">${fmt(r[m],2)}</span><span class="c-yr">${r.y}</span></li>`).join(''));
+  shown=n;
+  ul.onclick=e=>{const li=e.target.closest('li');if(li&&li.dataset.i)openModal(+li.dataset.i);};
+  document.getElementById('more').innerHTML=shown<lastList.length?`<button class="btn" type="button" id="mb">더 보기 (${shown}/${lastList.length})</button>`:'';
+  const mb=document.getElementById('mb'); if(mb)mb.onclick=moreList;
+}
+
+/* ===================== 상세 팝업 ===================== */
+const MK=['해당 없음','부수적 목적','주요 목적'];
+let LD=null;
+function loadLong(){if(!LD)LD=fetch('data/longdesc.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{LD=null;throw e;});return LD;}
+function openModal(i){
+  const r=R[i],d=D.dn[r.dn],ov=document.getElementById('ov');
+  const kv=(k,v)=>v===undefined||v===null||v===''?'':`<div class="k">${k}</div><div>${v}</div>`;
+  const rc=r.rc<0?null:D.rc[r.rc], sc=r.sc<0?null:D.sc[r.sc];
+  const hist=r.crs?R.filter(x=>x.crs===r.crs&&x.dn===r.dn).sort((a,b)=>a.y-b.y):[r];
+  const mk=v=>v>=0?MK[v]:'미보고';
+  document.getElementById('modal').innerHTML=`<button class="x" type="button" aria-label="닫기">×</button>
+   <h3>${esc(title(r))}</h3><div class="en2">${esc(T[r.sd]&&String(T[r.sd]).toLowerCase()!==String(T[r.tt]||'').toLowerCase()?T[r.sd]:'')}</div>
+   <div class="kv">
+    ${kv('보고연도',r.y)}
+    ${kv('공여기관',`${esc(d.ko)} <span class="note">(${esc(d.en)} · ${GRPL[dgrp(d)]})</span>`)}
+    ${kv('집행기관',esc(r.ag>=0?D.ag[r.ag]:''))}
+    ${kv('수원국',rc?`${esc(rc.ko)} <span class="note">(${esc(rc.en)})</span>`:'')}
+    ${kv('지역 / 소득그룹',esc((r.rg>=0?D.rg[r.rg].ko:'-')+' / '+(r.ic>=0?D.ic[r.ic].ko:'-')))}
+    ${kv('분야',sc?`${esc(sc.ko)} <span class="note">(${esc(sc.en)} · 대분류 ${esc(sc.g)})</span>`:'')}
+    ${kv('세부 목적',r.pu>=0?esc(D.pu[r.pu])+(r.pc?` <span class="note">(${esc(r.pc)})</span>`:''):'')}
+    ${kv('원조유형',r.at>=0?`${esc(D.at[r.at].ko)} <span class="note">(${esc(D.at[r.at].c)})</span>`:'')}
+    ${kv('차관 성격',esc(CLN[r.cl]||''))}
+    ${kv('전달경로',esc(r.ch>=0?D.ch[r.ch]:''))}
+    ${kv('Bi_Multi(원자료)',r.bm!=null?esc(r.bm+' · '+(D.bm[r.bm]||'')):'')}
+    ${kv('금액(백만달러)',`약정 ${fmt(r.cm,3)} · 지출 ${fmt(r.di,3)} · 회수 ${fmt(r.rv,3)} · 순지출 ${fmt(r.nd,3)}${r.ge?` · 증여등가 ${fmt(r.ge,3)}`:''}${r.os!=null?` · 미상환잔액 ${fmt(r.os,3)}`:''}`)}
+    ${r.ir!=null||r.mt!=null||r.irt?kv('차관 조건',`금리 ${r.ir!=null?fmt(r.ir,3)+'%':r.irt?esc(r.irt)+' (변동금리 등 원문 표기)':'-'}${r.ir2!=null?` · 기준 고정금리(Interest2) ${fmt(r.ir2,3)}%`:''} · 만기 ${r.mt!=null?fmt(r.mt)+'년':'-'} · 거치기간 ${r.gr!=null?fmt(r.gr)+'년':'-'} <span class="note">(원자료에서 산출)</span>`):''}
+    ${kv('약정일',esc(r.cd))}${kv('사업기간',r.sdt||r.ed?esc((r.sdt||'?')+' ~ '+(r.ed||'?')):'')}
+    ${kv('정책마커',`성평등 ${mk(r.mg)} · 환경 ${mk(r.me)} · 기후 완화 ${mk(r.mm)} · 기후 적응 ${mk(r.ma)}`)}
+    ${kv('SDG',esc(r.sdg))}
+    ${r.ld!=null&&r.ld>=0?kv('상세 설명','<span id="ldBox" class="note">불러오는 중…</span>'):''}
+    ${kv('CRS ID / 사업번호',esc((r.crs||'-')+' / '+(r.pn||'-')))}
+   </div>
+   ${hist.length>1?`<h4>같은 CRS ID의 연도별 보고</h4><div class="scroll"><table><thead><tr><th>보고연도</th><th class="n">약정</th><th class="n">지출</th><th class="n">회수</th></tr></thead><tbody>${hist.map(x=>`<tr${x.i===r.i?' style="font-weight:700"':''}><td>${x.y}</td><td class="n">${fmt(x.cm,3)}</td><td class="n">${fmt(x.di,3)}</td><td class="n">${fmt(x.rv,3)}</td></tr>`).join('')}</tbody></table></div><p class="note">단위 백만달러 · 굵은 행이 현재 레코드입니다. 같은 연도에 여러 행이 있을 수 있습니다.</p>`:''}`;
+  if(r.ld!=null&&r.ld>=0)loadLong().then(L=>{const b=document.getElementById('ldBox');if(b){b.className='';b.textContent=L[r.ld]||'';}}).catch(()=>{const b=document.getElementById('ldBox');if(b)b.textContent='상세 설명을 불러오지 못했습니다.';});
+  ov.classList.add('on');ov.scrollTop=0;document.body.style.overflow='hidden';
+  ov.querySelector('.x').onclick=closeModal;
+}
+function closeModal(){document.getElementById('ov').classList.remove('on');document.body.style.overflow='';}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+load().catch(e=>{document.getElementById('mode').textContent='데이터를 불러오지 못했습니다: '+e.message;});
+}
+</script>
+</body>
+</html>

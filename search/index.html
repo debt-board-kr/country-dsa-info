@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#한국 ODA 사업 유·무상 통합검색(&#39;15~&#39;25)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f5f3; --surface:#fcfcfb; --border:#e3e2dd; --grid:#ecebe7;
+  --text:#0b0b0b; --text2:#52514e; --muted:#7c7b76;
+  --accent:#177f9a; --accent-btn:#20A3C5; --accent-soft:#D7ECF0;
+  --grant:#20A3C5; --loan:#F7B14E; --seq:#7DA5EA;
+  --chip:#eef3f4; --leader:#b5b4ae; --label:#3a3936; --loan-soft:#fbeed6; --loan-ink:#9a6410;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#121211; --surface:#1a1a19; --border:#2f2f2d; --grid:#262624;
+    --text:#f0efec; --text2:#c3c2b7; --muted:#8d8c86;
+    --accent:#70DAD5; --accent-btn:#20A3C5; --accent-soft:#16343a;
+    --grant:#20A3C5; --loan:#F7B14E; --seq:#7DA5EA;
+    --chip:#262624; --leader:#5f5e5a; --label:#d6d5ce; --loan-soft:#3a2e19; --loan-ink:#EED083;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.3px}
+header p{margin:0;color:var(--text2);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:18px}
+/* search */
+.guide{margin:16px 0 0;font-size:13.5px;color:var(--text2)}
+.guide b{color:var(--text);font-weight:500}
+.exl{font-size:12px;color:var(--muted)}
+.searchbox{display:flex;gap:8px;margin-top:10px}
+.searchbox input{flex:1;font:inherit;font-size:16px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);outline:none}
+.searchbox input:focus{border-color:var(--accent-btn);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn.primary{background:var(--accent-btn);border-color:var(--accent-btn);color:#fff;font-weight:500;padding:0 22px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+.examples{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.exrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.exl{min-width:84px}
+.examples button{font:inherit;font-size:12.5px;border:none;background:var(--chip);color:var(--text2);padding:5px 10px;border-radius:999px;cursor:pointer}
+.examples button:hover{color:var(--text)}
+.mode{font-size:12px;color:var(--muted);margin-top:8px}
+/* results */
+#results{display:none}
+.interp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.interp .lbl{font-size:12px;color:var(--muted);margin-right:4px}
+.tag{font-size:12px;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px}
+.tag.warn{background:#f6e1e8;color:#a3466a}
+@media (prefers-color-scheme: dark){.tag.warn{background:#3a1f29;color:#D97896}}
+.answer{font-size:15px;margin:6px 0 14px}
+.answer b{font-weight:700}
+.plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.plist li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer}
+.plist li:hover{background:var(--accent-soft)}
+.plist .c-ty{width:52px;text-align:center}
+.plist .c-amt{width:120px;text-align:right;font-variant-numeric:tabular-nums}
+.plist .c-yr{width:70px;text-align:center}
+.plist li.hd{cursor:default;background:var(--bg);color:var(--text2);font-size:12px;font-weight:500;padding:8px 4px}
+.plist li.hd:hover{background:var(--bg)}
+.rbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rbar h2{margin:0}
+.backbar{margin-top:16px;text-align:center}
+.plist .nm{flex:1;color:var(--accent);text-decoration:underline;text-decoration-color:transparent}
+.plist li:hover .nm{text-decoration-color:currentColor}
+.badge{font-size:11.5px;color:var(--text2);background:var(--chip);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.badge.L{background:var(--loan-soft);color:var(--loan-ink)}
+.more{margin-top:12px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{font-weight:500;color:var(--text2);font-size:12px;background:var(--bg)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
+.empty{color:var(--text2);padding:14px 0}
+/* dashboard */
+h2{font-size:17px;margin:0 0 2px}
+.sub{color:var(--text2);font-size:12.5px;margin:0 0 14px}
+.sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;border:none;background:transparent;color:var(--text2);padding:6px 11px;cursor:pointer}
+.seg button.on{background:var(--accent-btn);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.kpi .y{font-size:12px;color:var(--text2)}
+.kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .r{font-size:12px;color:var(--text2)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text2);margin-bottom:6px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:460px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.divrow td{background:var(--bg);color:var(--text2);font-size:12px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+th{white-space:nowrap}
+.clist{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.clist li{padding:10px 2px;border-bottom:1px solid var(--border);cursor:pointer}
+.clist li:active{background:var(--accent-soft)}
+.clist .ct{display:flex;align-items:baseline;gap:10px}
+.clist .rk{width:22px;color:var(--text2);font-variant-numeric:tabular-nums}
+.clist .cn{flex:1;font-weight:500}
+.clist .ctot{font-weight:700;font-variant-numeric:tabular-nums}
+.clist .cy{display:grid;grid-template-columns:repeat(5,1fr);gap:0 4px;margin:6px 0 0 32px;font-size:11.5px;color:var(--text2);font-variant-numeric:tabular-nums}
+.clist .cy span{text-align:right;white-space:nowrap}
+.clist .cy em{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-bottom:1px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.ov.on{display:flex}
+.modal{background:var(--surface);border-radius:14px;max-width:780px;width:100%;padding:22px 24px;border:1px solid var(--border);position:relative}
+.modal h3{margin:0 30px 2px 0;font-size:18px;line-height:1.4}
+.modal .en{color:var(--text2);font-size:13px;margin-bottom:12px}
+.modal .x{position:absolute;right:14px;top:12px;border:none;background:none;font-size:22px;color:var(--text2);cursor:pointer}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:0;border-top:1px solid var(--border);font-size:13px}
+.kv div{padding:7px 4px;border-bottom:1px solid var(--border)}
+.kv .k{color:var(--text2)}
+.modal h4{font-size:13.5px;margin:18px 0 6px}
+.loading{color:var(--text2);padding:30px 0;text-align:center}
+.foot{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.7}
+
+/* ===== 상세 팝업 연도별 약정액 이력 (2026-11-23) ===== */
+.badge.multi{background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;vertical-align:1px}
+.hist1{margin-top:16px}
+.modal table.hist tr.cur td{font-weight:700}
+.modal table.hist tr.nr td{color:var(--text3,#9a9a95)}
+.modal table.hist tr.sum td{border-top:1.5px solid var(--leader);font-weight:600}
+.modal ul.hnames{margin:2px 0 8px;padding:0;list-style:none;font-size:12px;color:var(--text2)}
+.modal ul.hnames li{padding:2px 0;text-align:left}
+.modal ul.hnames b{display:inline-block;min-width:38px;color:var(--text)}
+.modal table.hist sup{color:var(--accent);margin-left:1px}
+/* ===== 상단 제작 정보 (2026-11-24) ===== */
+header .meta{font-size:11px;color:#a3acb9;letter-spacing:-.01em;margin:0 0 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .disc2{margin:4px 0 0;font-size:12px;color:var(--muted)}
+/* ===== 집계표 평균·최저·최고 (2026-11-27) ===== */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.stats td .sub{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:1px}
+table.stats td.mb{white-space:nowrap}
+table.stats td.st .sub{max-width:200px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.stats td.st a{color:var(--accent);text-decoration:none;font-weight:600}
+table.stats td.st a:hover{text-decoration:underline}
+table.stats tr.sumrow td{border-top:1.5px solid var(--leader);font-weight:600}
+
+.swipe{display:none;font-size:11px;color:var(--muted);text-align:right;margin:0 0 4px}
+@media (max-width:640px){.swipe{display:block} table.stats{min-width:720px} table.stats td.st .sub{max-width:120px}}
+@media (max-width:640px){
+  body{font-size:13.5px}
+  .wrap{padding:16px 12px 40px}
+  header h1{font-size:19px}
+  .card{padding:14px;margin-top:14px;border-radius:10px}
+  h2{font-size:15.5px}
+  .sechead{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:12px}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1;padding:8px 2px;white-space:nowrap;font-size:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kpi{padding:8px 10px}
+  .kpi .v{font-size:17px}
+  .kpi .r{font-size:11px}
+  .chartbox{height:230px}
+  th,td{padding:7px 6px}
+  table{font-size:12.5px}
+  td{white-space:nowrap}
+  .searchbox input{font-size:15px;padding:12px}
+  .btn.primary{padding:0 16px}
+  .examples{gap:8px}
+  .exrow{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .exrow button{white-space:nowrap;flex:none}
+  .exl{min-width:auto;flex:none}
+  .rbar h2{font-size:15px}
+  .plist li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"nm nm nm" "ty amt yr";gap:4px 8px;padding:10px 2px}
+  .plist .nm{grid-area:nm;white-space:normal}
+  .plist .c-ty{grid-area:ty;width:auto;text-align:left}
+  .plist .c-amt{grid-area:amt;width:auto;text-align:right;font-size:12.5px}
+  .plist .c-yr{grid-area:yr;width:44px;text-align:right;font-size:12.5px;color:var(--text2)}
+  .plist li.hd{grid-template-areas:"ty amt yr"}
+  .plist li.hd .nm{display:none}
+  .plist li.hd span{white-space:nowrap}
+  .ov{padding:0;align-items:stretch}
+  .modal{border-radius:0;min-height:100%;height:auto;align-self:flex-start;padding:18px 16px 30px;border:none}
+  .modal h3{font-size:16px}
+  .kv{grid-template-columns:1fr}
+  .kv .k{border-bottom:none;padding-bottom:0;font-size:12px}
+  .kv div:not(.k){padding-top:2px}
+  .modal table td{white-space:nowrap}
+  .tag{font-size:11.5px}
+  .answer{font-size:14px}
+  #sectorTable td:first-child{white-space:normal}
+  #results td:nth-child(2){white-space:normal}
+  .modal .x{font-size:28px;right:10px;top:6px}
+}
+/* ===== 줄바꿈·정렬 기준 (2026-11-23) ===== */
+/* 1. 한글은 어절 단위 줄바꿈, URL·긴 영문·숫자열은 칸을 넘치지 않게 끊음 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+/* 2. 본문 문단은 양쪽 정렬, 마지막 줄은 왼쪽 정렬 */
+header p,.guide,.sub,.note,.answer,.foot,.mode,.empty,.modal .en,.kv div:not(.k){text-align:justify;text-align-last:left}
+/* 3. 표 셀·제목·버튼·태그·수치는 양쪽 정렬 제외 */
+th,td,h1,h2,h3,h4,button,.btn,.tag,.badge,.exl,.kpi,.legend,.interp,.rbar{text-align-last:auto}
+td.n,th.n,.kpi .v,.c-amt,.c-yr,.ctot,.clist .cy span,.badge,.tag{overflow-wrap:normal;word-break:keep-all}
+td.n,th.n,.kpi .v,.c-amt,.c-yr,.ctot{white-space:nowrap}
+</style>
+<style id="palette-dac">
+/* 색상: #DAC 유상원조 통계 종합과 동일 팔레트(Ver. 2.0) */
+:root{--bg:#f3f6fb;--surface:#ffffff;--border:#d9e1ee;--grid:#e8edf5;--text:#232646;--text2:#5C6B8C;--muted:#7D8297;--accent:#2C4F96;--accent-btn:#657BBD;--accent-soft:#e6ebf3;--grant:#93B7D2;--loan:#2C4F96;--seq:#93B7D2;--chip:#eaeef4;--leader:#A3AFBC;--label:#1f2a44;--loan-soft:#dfe6f3;--loan-ink:#2C4F96}
+.tag.warn{background:#f3e7ec;color:#A86F85}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1524;--surface:#161e31;--border:#29374f;--grid:#222d42;--text:#e6ecf8;--text2:#A0B4BC;--muted:#A3AFBC;--accent:#9EC6E3;--accent-btn:#657BBD;--accent-soft:#1d2c4a;--grant:#95ABB9;--loan:#657BBD;--seq:#95ABB9;--chip:#1f2a42;--leader:#5F6C75;--label:#d6deec;--loan-soft:#1d2c4a;--loan-ink:#9EC6E3}.tag.warn{background:#3a1f2d;color:#E7AEC7}}
+.topnav{margin:0 0 10px}
+.topnav a{display:inline-block;font-size:12.5px;color:var(--accent);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
+.topnav a:hover{border-color:var(--accent-btn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topnav"><a id="backBoard" href="../">← 상황판으로 돌아가기</a></div>
+<header>
+  <div class="meta">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 2.2</div>
+  <h1>한국 ODA 사업 유·무상 통합검색('15~'25)</h1>
+  <p>ODA 통합 누리집 사업목록 원자료 기준 · 사업 검색 2015–2025 보고년도, 하단 현황은 2021–2025 보고년도 · 금액 단위 백만달러(USD)</p>
+  <p class="disc2">※ 공개자료(Raw Data) 기반 검색 시스템 구축</p>
+<p class="disc2">※ 출처: ODA 통합누리집 통계(<a href="https://www.odakorea.go.kr/statistic/main?type=Stats#/search" target="_blank" rel="noopener" style="color:inherit">odakorea.go.kr</a>)</p>
+</header>
+
+<p class="guide">국가·연도·기관·분야·사업명 키워드를 자유롭게 섞어 <b>문장으로 질문</b>하세요. 조건에 맞는 <b>개별 사업 목록</b>(사업명 클릭 시 상세정보) 또는 <b>집계·순위표</b>로 답합니다.</p>
+<form class="searchbox" id="sform">
+  <input id="q" autocomplete="off" placeholder="예) 캄보디아에서 EDCF가 지원한 상하수도 사업 알려줘" aria-label="질문 입력">
+  <button class="btn primary" id="go" type="submit">검색</button>
+</form>
+<div class="examples" id="examples"></div>
+<div class="mode" id="mode">데이터 불러오는 중…</div>
+
+<section class="card" id="results"></section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>① 한국 ODA 추이 및 유·무상 비율</h2>
+    <p class="sub">유상 = 자금형태 ‘차관’(EDCF) / 무상 = 그 외(무상·출연·출자 포함)</p></div>
+    <div class="seg" id="metricSeg"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="legend"><span><i style="background:var(--grant)"></i>무상</span><span><i style="background:var(--loan)"></i>유상</span></div>
+  <div class="chartbox"><canvas id="trend"></canvas></div>
+  <div id="trendTable" style="margin-top:14px"></div>
+</section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>② 유상 ODA 분야별 지원 비중</h2>
+    <p class="sub">약정액 기준 · DAC 분야코드(3자리)로 대분류 집계 · 조각·행 클릭 시 해당 분야 사업 검색</p></div>
+    <div class="seg" id="secSeg"></div>
+  </div>
+  <div class="grid2">
+    <div class="chartbox tall"><canvas id="sector"></canvas></div>
+    <div id="sectorTable"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="sechead">
+    <div><h2>③ 유상 ODA 국가별 지원 순위</h2>
+    <p class="sub">5개년(2021~2025) 합계 약정액 순 상위 20개 · 연도별 약정액 병기 (행 클릭 시 해당 국가 유상 사업 검색)</p></div>
+  </div>
+  <div id="countryTable"></div>
+</section>
+
+<div class="foot" id="foot"></div>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* ===================== 데이터 로드 ===================== */
+const YEARS=[2021,2022,2023,2024,2025]; // 대시보드(그래프·표) 대상
+const SYEARS=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]; // 사업정보 검색 대상
+let DP=[]; // 대시보드용(2021~2025) 레코드
+let oldLoaded=false;
+let P=[],T=[],D={},sample=null;
+const MET={cm:'약정액',di:'지출액',nd:'순지출액',ge:'증여등가액'};
+const fmt=(v,d=1)=>(v==null||isNaN(v))?'-':v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const nm=r=>T[r.nk]||T[r.ne]||'(사업명 없음)';
+
+async function load(){
+  const [p,t,d]=await Promise.all(['data/projects.json','data/texts.json','data/dicts.json'].map(u=>fetch(u).then(r=>r.json())));
+  P=p;T=t;D=d;
+  P.forEach((r,i)=>{r.i=i;r.cm=r.cm||0;r.di=r.di||0;r.nd=r.nd||0;r.ge=r.ge||0;});
+  DP=P.slice();
+  initDash();
+  initSearch();
+  loadOld();
+}
+/* 2015~2020 보고분: 검색 대상에만 추가(대시보드는 DP만 사용) */
+async function loadOld(){
+  try{
+    const [p,t]=await Promise.all(['data/projects_old.json','data/texts_old.json'].map(u=>fetch(u).then(r=>r.json())));
+    for(const x of t)T.push(x);
+    const n=P.length; p.forEach((r,j)=>{r.i=n+j;r.cm=r.cm||0;r.di=r.di||0;r.nd=r.nd||0;r.ge=r.ge||0;P.push(r);});
+    oldLoaded=true;
+  }catch(e){console.warn('2015~2020 자료 로드 실패',e);}
+  setMode(); setFoot();
+}
+
+/* ===================== 대시보드 ===================== */
+let trendChart,sectorChart,curMetric='ge',curSecYear='2025';
+function sumBy(filter,metric){let s=0;for(const r of DP)if(filter(r))s+=r[metric];return s;}
+function seg(el,opts,cur,cb){
+  el.innerHTML=opts.map(([k,l])=>`<button data-k="${k}" class="${k==cur?'on':''}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(c=>c.classList.toggle('on',c==b));cb(b.dataset.k);};
+}
+const isMob=()=>window.matchMedia('(max-width:640px)').matches;
+let lastMob=null;
+window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(()=>{if(!P.length)return;const m=isMob();if(m!==lastMob){lastMob=m;drawTrend();drawSector();drawCountry();}},200);});
+function initDash(){
+  lastMob=isMob();
+  seg(document.getElementById('metricSeg'),[['ge','증여등가'],['cm','약정'],['di','총지출'],['nd','순지출']],curMetric,k=>{curMetric=k;drawTrend();});
+  seg(document.getElementById('secSeg'),[...YEARS.map(y=>[String(y),y+'']),['all','5개년']],curSecYear,k=>{curSecYear=k;drawSector();});
+  Chart.defaults.font.family='"Noto Sans KR",system-ui,sans-serif';
+  Chart.defaults.color=css('--text2');
+  drawTrend();drawSector();drawCountry();
+  setFoot();
+}
+function setFoot(){
+  document.getElementById('foot').innerHTML=
+   `자료: 대한민국 ODA 통합 누리집(odakorea.go.kr) 사업목록 엑셀. 사업 검색은 보고년도 2015~2025 ${oldLoaded?`총 ${P.length.toLocaleString()}건`:`(2015~2020 자료 불러오는 중, 현재 ${P.length.toLocaleString()}건)`}, 하단 현황 그래프·표는 보고년도 2021~2025 ${DP.length.toLocaleString()}건 기준.<br>`+
+   `금액은 원자료의 [백만달러] 항목을 그대로 합산(음수 약정 = 감액·취소 포함). 유상 비율 = 유상 ÷ (유상+무상).<br>`+
+   `분야 대분류는 사업분야코드 앞 3자리(DAC 분류) 기준으로 이 페이지에서 묶은 것입니다.`;
+}
+function drawTrend(){
+  const m=curMetric;
+  const g=YEARS.map(y=>sumBy(r=>r.y==y&&!r.L,m)), l=YEARS.map(y=>sumBy(r=>r.y==y&&r.L,m));
+  document.getElementById('kpis').innerHTML=YEARS.map((y,i)=>{const t=g[i]+l[i];
+    return `<div class="kpi"><div class="y">${y}년 ${MET[m]}</div><div class="v">${fmt(t,0)}</div><div class="r">무상 ${fmt(g[i]/t*100)}% · 유상 ${fmt(l[i]/t*100)}%</div></div>`}).join('');
+  const data={labels:YEARS.map(String),datasets:[
+    {label:'무상',data:g,backgroundColor:css('--grant'),borderRadius:{topLeft:0,topRight:0},borderColor:css('--surface'),borderWidth:{top:2},stack:'s',maxBarThickness:70},
+    {label:'유상',data:l,backgroundColor:css('--loan'),borderRadius:{topLeft:4,topRight:4},borderColor:css('--surface'),borderWidth:{bottom:2},stack:'s',maxBarThickness:70}]};
+  const opt={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=g[c.dataIndex]+l[c.dataIndex];return ` ${c.dataset.label}: ${fmt(c.raw)} (${fmt(c.raw/t*100)}%)`},footer:it=>'합계: '+fmt(g[it[0].dataIndex]+l[it[0].dataIndex])}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:css('--grid')},title:{display:!isMob(),text:'백만달러'},ticks:{font:{size:isMob()?10:12}}}}};
+  if(trendChart){trendChart.data=data;trendChart.options=opt;trendChart.update();}
+  else trendChart=new Chart(document.getElementById('trend'),{type:'bar',data,options:opt});
+  document.getElementById('trendTable').innerHTML=`<table><thead><tr><th>구분 (${MET[m]})</th>${YEARS.map(y=>`<th class="n">${y}</th>`).join('')}</tr></thead><tbody>
+   <tr><td>무상</td>${g.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>
+   <tr><td>유상</td>${l.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>
+   <tr><td><b>합계</b></td>${g.map((v,i)=>`<td class="n"><b>${fmt(v+l[i])}</b></td>`).join('')}</tr>
+   <tr><td>유상 비율</td>${g.map((v,i)=>`<td class="n">${fmt(l[i]/(v+l[i])*100)}%</td>`).join('')}</tr></tbody></table>`;
+  if(isMob()) document.getElementById('trendTable').innerHTML=`<table class="mt"><thead><tr><th>연도</th><th class="n">무상</th><th class="n">유상</th><th class="n">합계</th><th class="n">유상비율</th></tr></thead><tbody>${
+    YEARS.map((y,i)=>`<tr><td>${y}</td><td class="n">${fmt(g[i])}</td><td class="n">${fmt(l[i])}</td><td class="n"><b>${fmt(g[i]+l[i])}</b></td><td class="n">${fmt(l[i]/(g[i]+l[i])*100)}%</td></tr>`).join('')}</tbody></table><p class="note">${MET[m]} 기준 · 단위 백만달러</p>`;
+}
+const PIE=['#2C4F96','#2A8B90','#93B7D2','#D97D86','#657BBD','#6AB390','#8797B9','#5F809B'], PIE_ETC='#A3AFBC';
+let SEC_COLOR=null;
+function secColor(k){
+  if(!SEC_COLOR){const t={};for(const r of DP)if(r.L){const g=D.g[r.g];t[g]=(t[g]||0)+r.cm;}
+    SEC_COLOR={};Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,PIE.length).forEach(([g],i)=>SEC_COLOR[g]=PIE[i]);}
+  return SEC_COLOR[k]||PIE_ETC;
+}
+const centerText={id:'centerText',afterDraw(ch,a,o){if(!o||!o.text)return;const {ctx,chartArea:c}=ch;const x=(c.left+c.right)/2,y=(c.top+c.bottom)/2;
+  const mob=ch.width<520; ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle=css('--text2');ctx.font=(mob?'10px':'12px')+' "Noto Sans KR",sans-serif';ctx.fillText(o.sub,x,y-(mob?16:16));
+  ctx.fillStyle=css('--text');ctx.font='700 '+(mob?'17px':'22px')+' "Noto Sans KR",sans-serif';ctx.fillText(o.text,x,y+2);
+  ctx.fillStyle=css('--text2');ctx.font=(mob?'10px':'12px')+' "Noto Sans KR",sans-serif';ctx.fillText('백만달러',x,y+(mob?18:22));ctx.restore();}};
+const leaderLabels={id:'leaderLabels',afterDatasetsDraw(ch){
+  const meta=ch.getDatasetMeta(0); if(!meta||!meta.data.length)return;
+  const ds=ch.data.datasets[0].data, tot=ds.reduce((s,v)=>s+v,0); if(!tot)return;
+  const {ctx}=ch; const items={L:[],R:[]};
+  meta.data.forEach((arc,i)=>{const p=ds[i]/tot*100; if(p<1)return;
+    const ang=(arc.startAngle+arc.endAngle)/2, r=arc.outerRadius, cx=arc.x, cy=arc.y;
+    const side=Math.cos(ang)>=0?'R':'L';
+    items[side].push({i,p,ang,cx,cy,r,x0:cx+Math.cos(ang)*r,y0:cy+Math.sin(ang)*r,x1:cx+Math.cos(ang)*(r+14),y1:cy+Math.sin(ang)*(r+14)});});
+  const mob=ch.width<520;
+  items.L.concat(items.R).forEach(it=>{const lb=String(ch.data.labels[it.i]); it.lines=(mob&&lb.length>5)?lb.replace(/·/g,'·\n').split('\n'):[lb];});
+  const LH=mob?12:14, GAP=mob?40:30, top=ch.chartArea.top+6, bot=ch.chartArea.bottom-6;
+  for(const side of ['L','R']){
+    const arr=items[side].sort((a,b)=>a.y1-b.y1);
+    arr.forEach((it,k)=>{it.ly=it.y1; if(k&&it.ly<arr[k-1].ly+GAP)it.ly=arr[k-1].ly+GAP;});
+    for(let k=arr.length-1;k>=0;k--){if(arr[k].ly>bot-(arr.length-1-k)*GAP)arr[k].ly=bot-(arr.length-1-k)*GAP;}
+    arr.forEach(it=>{if(it.ly<top)it.ly=top;});
+    arr.forEach(it=>{
+      const dir=side=='R'?1:-1, xe=it.cx+dir*(it.r+(mob?18:34));
+      ctx.save(); ctx.strokeStyle=css('--leader'); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(it.x0,it.y0); ctx.lineTo(it.x1,it.ly); ctx.lineTo(xe,it.ly); ctx.stroke();
+      ctx.fillStyle=ch.data.datasets[0].backgroundColor[it.i]; ctx.beginPath(); ctx.arc(it.x0,it.y0,2.5,0,Math.PI*2); ctx.fill();
+      ctx.textAlign=side=='R'?'left':'right'; ctx.textBaseline='middle'; const tx=xe+dir*5;
+      const n=it.lines.length, y0=it.ly-(n*LH)/2;
+      ctx.fillStyle=css('--label'); ctx.font=(mob?'10.5px':'12px')+' "Noto Sans KR",sans-serif';
+      it.lines.forEach((t,q)=>ctx.fillText(t,tx,y0+q*LH));
+      ctx.font='700 '+(mob?'11.5px':'13px')+' "Noto Sans KR",sans-serif'; ctx.fillText(fmt(it.p)+'%',tx,y0+n*LH+1);
+      ctx.restore();});
+  }}};
+function drawSector(){
+  const yf=curSecYear=='all'?()=>true:r=>r.y==+curSecYear;
+  const lab=curSecYear=='all'?'5개년':curSecYear+'년';
+  const agg={};for(const r of DP)if(r.L&&yf(r)){const k=D.g[r.g];agg[k]=(agg[k]||0)+r.cm;}
+  const rows=Object.entries(agg).filter(([,v])=>Math.abs(v)>0.0005).sort((a,b)=>b[1]-a[1]);
+  const tot=rows.reduce((s,[,v])=>s+v,0);
+  // 원형: 양(+)의 값만, 색 없는(9위 이하) 분야는 '기타'로 묶음
+  const pos=rows.filter(([,v])=>v>0); const pieRows=[]; let etc=0;
+  pos.forEach(([k,v])=>{if(SEC_COLOR===null)secColor(k); if(SEC_COLOR[k])pieRows.push([k,v]);else etc+=v;});
+  if(etc>0)pieRows.push(['기타',etc]);
+  const ptot=pieRows.reduce((s,[,v])=>s+v,0);
+  const mob=isMob(); document.getElementById('sector').parentElement.style.height=(mob?'360px':'400px');
+  const data={labels:pieRows.map(r=>r[0]),datasets:[{data:pieRows.map(r=>r[1]),backgroundColor:pieRows.map(r=>r[0]=='기타'?PIE_ETC:secColor(r[0])),borderColor:css('--surface'),borderWidth:2,hoverOffset:6}]};
+  const opt={responsive:true,maintainAspectRatio:false,cutout:'58%',layout:{padding:mob?{top:30,bottom:30,left:72,right:72}:{top:24,bottom:24,left:130,right:130}},
+    plugins:{legend:{display:false},centerText:{sub:lab+' 유상 약정',text:fmt(tot,0)},
+      tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.raw)} 백만달러 (${fmt(c.raw/ptot*100)}%)`}}},
+    onClick:(e,els)=>{if(els.length){const s=pieRows[els[0].index][0];if(s=='기타')return;runSpec({intent:'list',loan:'유상',sectorGroups:[s],years:curSecYear=='all'?YEARS.slice():[+curSecYear],metric:'cm',sort:'amount',summary:`${lab} 유상 ${s} 분야 사업`});}}};
+  if(sectorChart)sectorChart.destroy();
+  sectorChart=new Chart(document.getElementById('sector'),{type:'doughnut',data,options:opt,plugins:[centerText,leaderLabels]});
+  const neg=rows.filter(([,v])=>v<0);
+  document.getElementById('sectorTable').innerHTML=`<table><thead><tr><th>분야</th><th class="n">약정액</th><th class="n">비중</th></tr></thead><tbody>${
+    rows.map(([k,v])=>`<tr class="click" data-s="${esc(k)}"><td><i class="sw" style="background:${v>0?secColor(k):'transparent'}"></i>${esc(k)}${v>0&&!SEC_COLOR[k]?' <span class="note">(원형에서 기타)</span>':''}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(v/tot*100)}%</td></tr>`).join('')}
+    <tr><td><b>합계</b></td><td class="n"><b>${fmt(tot)}</b></td><td class="n">100.0%</td></tr></tbody></table>
+    ${neg.length?`<p class="note">음수(감액·취소) 분야 ${neg.length}개는 원형에서 제외했으며, 원형 비율은 양(+)의 약정액 합계 ${fmt(ptot)} 기준입니다.</p>`:''}
+    ${curSecYear=='2025'?'<p class="note">2025년 유상 신규약정은 5건(모로코·인도네시아·탄자니아·볼리비아·캄보디아)으로 분야 분포가 집중되어 있습니다. 연도 버튼으로 비교해 보세요.</p>':''}`;
+  document.querySelectorAll('#sectorTable tr.click').forEach(tr=>tr.onclick=()=>runSpec({intent:'list',loan:'유상',sectorGroups:[tr.dataset.s],years:curSecYear=='all'?YEARS.slice():[+curSecYear],metric:'cm',sort:'amount',summary:`${lab} 유상 ${tr.dataset.s} 분야 사업`}));
+}
+function drawCountry(){
+  const m={};for(const r of DP)if(r.L){const c=D.c[r.c]||'(미상)';(m[c]=m[c]||{2021:0,2022:0,2023:0,2024:0,2025:0})[r.y]+=r.cm;}
+  const all=Object.entries(m).map(([c,v])=>({c,v,t:YEARS.reduce((s,y)=>s+v[y],0)}));
+  const ranked=all.filter(x=>x.t>0.0005).sort((a,b)=>b.t-a.t).slice(0,20);
+  const row=(x,rk)=>`<tr class="click" data-c="${esc(x.c)}"><td>${rk}</td><td>${esc(x.c)}</td>${YEARS.map(y=>`<td class="n">${Math.abs(x.v[y])<0.0005?'–':fmt(x.v[y])}</td>`).join('')}<td class="n"><b>${fmt(x.t)}</b></td></tr>`;
+  document.getElementById('countryTable').innerHTML=`<table><thead><tr><th style="width:52px">순위</th><th>수원국</th>${YEARS.map(y=>`<th class="n">${y}</th>`).join('')}<th class="n">5개년 합계</th></tr></thead><tbody>
+   ${ranked.map((x,i)=>row(x,i+1)).join('')}</tbody></table>
+   <p class="note">약정액은 해당 보고년도에 보고된 신규·변경 약정 합계이며, 음수는 감액·취소를 뜻합니다. ‘미배분’ 항목은 특정 수원국으로 배분되지 않은 지역/다국가 사업입니다.</p>`;
+  if(isMob()) document.getElementById('countryTable').innerHTML=`<ul class="clist">${ranked.map((x,i)=>`<li class="click" data-c="${esc(x.c)}"><div class="ct"><span class="rk">${i+1}</span><span class="cn">${esc(x.c)}</span><span class="ctot">${fmt(x.t)}</span></div><div class="cy">${YEARS.map(y=>`<span><em>${y}</em>${Math.abs(x.v[y])<0.0005?'–':fmt(x.v[y])}</span>`).join('')}</div></li>`).join('')}</ul><p class="note">5개년 합계 약정액 순 · 단위 백만달러 · 누르면 해당 국가 유상 사업 검색. 음수는 감액·취소.</p>`;
+  document.querySelectorAll('#countryTable .click').forEach(tr=>tr.onclick=()=>runSpec({intent:'list',loan:'유상',countries:[tr.dataset.c],years:YEARS.slice(),metric:'cm',sort:'year',summary:`${tr.dataset.c} 유상(EDCF) 사업(2021~2025)`}));
+}
+
+/* ===================== 검색 ===================== */
+const EX_LIST=['베트남 보건 분야 사업','방글라데시 교량','KOICA 기후변화 적응 사업 중 아프리카','2025년 EDCF 약정액 상위 10개 사업'];
+const EX_AGG=['라오스 유상 사업 연도별 지출액','2024년 국가별 무상 지출 순위','2023년 EDCF 분야별 약정액'];
+function initSearch(){
+  const ex=a=>a.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+  document.getElementById('examples').innerHTML=`<div class="exrow"><span class="exl">개별 사업 찾기</span>${ex(EX_LIST)}</div><div class="exrow"><span class="exl">집계·순위</span>${ex(EX_AGG)}</div>`;
+  document.getElementById('examples').onclick=e=>{const b=e.target.closest('button');if(b){document.getElementById('q').value=b.textContent;search();}};
+  document.getElementById('sform').onsubmit=e=>{e.preventDefault();search();};
+  setMode();
+  if(window.claude&&claude.use) claude.use('sample').then(s=>{sample=s;setMode();}).catch(()=>{});
+}
+function setMode(){document.getElementById('mode').textContent=sample?'자연어 해석: Claude가 질문을 검색 조건으로 변환 → 결과는 원자료에서 직접 계산':'자연어 해석: 키워드 규칙 기반 (결과는 원자료에서 직접 계산)';}
+
+function schemaPrompt(q){
+  const cut=a=>a.filter(Boolean).join(' | ');
+  return `당신은 한국 ODA 사업 데이터베이스의 질의 해석기입니다. 사용자의 한국어/영어 질문을 아래 JSON 검색 조건으로만 변환하세요. 데이터를 지어내지 말고, 설명 없이 JSON 객체 하나만 출력하세요.
+
+데이터: 사업 단위 레코드(보고년도 2015~2025). 금액 단위 백만달러.
+허용 값 목록(이 목록의 철자 그대로만 사용):
+- years: 2015~2025 사이 정수 (예: 2015, 2018, 2025). "2015~2018"처럼 기간이면 해당 연도를 모두 나열
+- loan: "유상"(EDCF 차관) | "무상" | null
+- agencies(자료제출기관): ${cut(D.ag)}
+- countries(수원국): ${cut(D.c)}
+- regions(대륙명, 부분일치): ${cut(D.rg)}
+- sectorGroups(분야 대분류): ${cut([...new Set(D.g)])}
+- aidTypes(원조유형): ${cut(D.ty)}
+- metric: "cm"(약정액) | "di"(지출액) | "nd"(순지출액) | "ge"(증여등가액)
+- minAmount: 숫자(백만달러) 또는 null. 지표 금액 하한(이상). 예: "1,000만불 이상"→10, "500만달러 이상"→5, "1억불 이상"→100, "2백만불 이상"→2
+- exclUnalloc: true | false. "지역 미배분 제외", "미배분은 빼고" 등 미배분 제외를 말하면 true → 수원국명에 "미배분"이 들어간 항목(예: 아시아 지역 (미배분))을 모두 제외
+- newOnly: true | false. "신규 약정", "신규약정건" 등 해당 연도에 약정액이 보고된(약정액>0) 사업만 볼 때 true, metric "cm"
+- groupBy: null | "country" | "sector" | "agency" | "year" | "region" | "aidType" | "executor"
+- stats: true | false (평균·최빈값·최저·최고·최소·최대·규모 분포 등 사업당 통계를 물으면 true)
+
+출력 형식:
+{"intent":"list"|"aggregate","years":[],"loan":null,"agencies":[],"countries":[],"regions":[],"sectorGroups":[],"sectorText":[],"aidTypes":[],"executors":[],"keywords":[[]],"markers":[],"minAmount":null,"exclUnalloc":false,"newOnly":false,"metric":"cm","groupBy":null,"sort":"amount"|"year"|"name","order":"desc"|"asc","limit":null,"stats":false,"summary":""}
+
+규칙:
+- 특정 사업명·시설·주제어(예: 병원, 교량, 철도, 상수도, 장학)는 keywords에 넣되, 동의어·영문을 같은 하위 배열에 넣으세요. 예: [["병원","의료원","hospital"]]. 하위 배열끼리는 AND, 배열 안은 OR.
+- 국가명·기관명·분야는 keywords가 아니라 해당 필드에 넣으세요. "EDCF"/"수출입은행"/"수은" → agencies에 "한국수출입은행(EDCF)", "KOICA"/"코이카" → "한국국제협력단(KOICA)".
+- 세부 분야명(예: "철도운송","보건정책")은 sectorText(부분일치)에 넣을 수 있습니다.
+- "~별", "순위", "합계", "얼마", "비중" 등 집계 질문 → intent "aggregate"와 적절한 groupBy. 단일 합계는 groupBy "year".
+- "평균", "최저/최소", "최고/최대" 등 사업당 통계 질문 → intent "aggregate", stats true. 기준이 따로 없으면 groupBy "year"(연도별), "전체 평균"처럼 단일 값이면 groupBy "agency".
+- "상위 N" → limit N, sort "amount". 금액 지표 언급이 없으면 metric "cm"(약정액); "지출"이면 "di".
+- markers: 정책마커 "gender"(성평등), "climate_mitigation", "climate_adaptation" 중 해당 시에만.
+- summary: 해석한 조건을 한국어 한 문장으로.
+
+질문: ${q}`;
+}
+
+async function search(){
+  const q=document.getElementById('q').value.trim(); if(!q)return;
+  const box=document.getElementById('results'); box.style.display='block';
+  box.innerHTML='<div class="loading">질문을 해석하는 중…</div>';
+  document.getElementById('go').disabled=true;
+  let spec=null,via='규칙';
+  if(sample){
+    try{
+      const res=await sample(schemaPrompt(q),{modelTier:'default'});
+      const m=(res.text||'').match(/\{[\s\S]*\}/);
+      if(m){spec=JSON.parse(m[0]);via='Claude';}
+    }catch(e){ if(e&&e.code==='not_granted'){sample=null;setMode();} }
+  }
+  if(!spec) spec=ruleParse(q);
+  document.getElementById('go').disabled=false;
+  runSpec(spec,via);
+}
+
+/* ---- 규칙 기반 파서 (Claude 미사용 시) ---- */
+const AG_ALIAS=[[/edcf|수출입은행|수은|유상원조/i,'한국수출입은행(EDCF)'],[/koica|코이카|국제협력단/i,'한국국제협력단(KOICA)']];
+const SEC_ALIAS={'교육':['교육','학교','직업훈련','tvet'],'보건':['보건','의료','병원','감염병','백신'],'식수·위생':['식수','상수도','하수','위생','물'],'교통·물류':['교통','도로','철도','교량','항만','공항','교통'],'에너지':['에너지','발전','전력','태양광','수력','송배전'],'농림수산':['농업','농촌','수산','임업','어업'],'통신·ICT':['통신','ict','디지털','전자정부'],'공공행정·시민사회':['공공행정','거버넌스','행정'],'환경보호':['환경'],'인도적 지원':['인도적','긴급구호','재난'],'산업·광업·건설':['산업','광업','건설'],'금융':['금융'],'무역·관광':['무역','관광']};
+function ruleParse(q){
+  const s={intent:'list',years:[],loan:null,agencies:[],countries:[],regions:[],sectorGroups:[],sectorText:[],aidTypes:[],executors:[],keywords:[],markers:[],metric:'cm',groupBy:null,sort:'amount',order:'desc',limit:null};
+  let rest=q;
+  {const rg=q.match(/(20(?:1[5-9]|2[0-5]))\s*년?\s*(?:[~∼\-–]|부터)\s*(20(?:1[5-9]|2[0-5]))/);
+   if(rg){for(let y=+rg[1];y<=+rg[2];y++)s.years.push(y);} else (q.match(/(19|20)\d\d(?=\s*년|\D|$)/g)||[]).forEach(y=>{s.years.push(+y);});}
+  rest=rest.replace(/(19|20)\d\d\s*년?\s*([~∼\-–]|까지|부터)?/g,' ');
+  if(/유상|차관|loan/i.test(q))s.loan='유상'; else if(/무상|grant/i.test(q))s.loan='무상';
+  rest=rest.replace(/유상|무상|차관/g,' ');
+  AG_ALIAS.forEach(([re,v])=>{if(re.test(rest)){s.agencies.push(v);rest=rest.replace(re,' ');}});
+  D.ag.forEach(a=>{const base=a.replace(/\(.*\)/,'');if(base.length>1&&rest.includes(base)&&!s.agencies.includes(a)){s.agencies.push(a);rest=rest.replace(base,' ');}});
+  [...D.c].sort((a,b)=>b.length-a.length).forEach(c=>{if(c&&c.length>=2&&!c.includes('(')&&rest.includes(c)){s.countries.push(c);rest=rest.split(c).join(' ');}});
+  ['아프리카','아시아','아메리카','중동','오세아니아','유럽','중남미'].forEach(r=>{if(rest.includes(r)){s.regions.push(r=='중남미'?'아메리카':r);rest=rest.split(r).join(' ');}});
+  if(/성평등|젠더/.test(q))s.markers.push('gender');
+  if(/기후.*완화|감축/.test(q))s.markers.push('climate_mitigation');
+  if(/기후.*적응/.test(q))s.markers.push('climate_adaptation');
+  if(/기후/.test(q)&&!s.markers.length){s.markers.push('climate_mitigation','climate_adaptation');s.markersAny=true;}
+  rest=rest.replace(/기후변화|기후|적응|완화|성평등|젠더/g,' ');
+  if(/순지출/.test(q))s.metric='nd';else if(/증여등가/.test(q))s.metric='ge';else if(/지출|집행/.test(q))s.metric='di';
+  const tm=q.match(/(?:상위|top|탑)\s*(\d+)/i)||q.match(/(\d+)\s*(?:개|건|위)/); if(tm)s.limit=+tm[1];
+  const gb=[[/국가별|나라별|수원국별/,'country'],[/분야별|섹터별/,'sector'],[/기관별/,'agency'],[/연도별|년도별|추이/,'year'],[/지역별|대륙별/,'region'],[/유형별/,'aidType']];
+  for(const [re,g] of gb)if(re.test(q)){s.groupBy=g;s.intent='aggregate';break;}
+  if(!s.groupBy&&/순위|랭킹/.test(q)){s.groupBy=s.countries.length?'sector':'country';s.intent='aggregate';}
+  {const am=q.match(/([\d][\d,\.]*)\s*(억|천만|백만|만)?\s*(?:불|달러|USD|\$)\s*(?:이상|넘는|초과|부터)/i);
+   if(am){const u={'억':100,'천만':10,'백만':1,'만':0.01}[am[2]]; s.minAmount=+(+am[1].replace(/,/g,'')*(u==null?1e-6:u)).toFixed(4); rest=rest.replace(am[0],' ');}}
+  {const um=q.match(/(?:지역\s*)?미배분\s*(?:사업)?\s*(?:은|는|을|를)?\s*(?:제외|빼고|제하고|말고|뺀)\s*(?:하고|하면|해서|하여|한|후)?/);
+   if(um){s.exclUnalloc=true;rest=rest.replace(um[0],' ');}}
+  if(/신규/.test(q)){s.newOnly=true;s.metric='cm';rest=rest.replace(/신규\s*약정건?|신규/g,' ');}
+  if(/평균|최저|최고|최소|최대|최댓값|최솟값|최빈|분포/.test(q)){s.stats=true;s.intent='aggregate';if(!s.groupBy)s.groupBy='year';}
+  if(!s.groupBy&&/합계|총액|얼마|규모|총\s/.test(q)){s.groupBy='year';s.intent='aggregate';}
+  rest=rest.replace(/평균|최저값?|최고값?|최소값?|최대값?|최댓값|최솟값|최빈값?|최빈\s*구간|분포/g,' ');
+  rest=rest.replace(/국가별|나라별|수원국별|분야별|섹터별|기관별|연도별|년도별|지역별|대륙별|유형별|추이|순위|랭킹|합계|총액|규모|얼마|상위|top|탑|\d+\s*(개|건|위)?|약정액|약정|순지출액|지출액|지출|집행|증여등가액|금액/gi,' ');
+  // 분야
+  let toks=rest.split(/[\s,·/]+/).map(t=>t.replace(/(으로|에서|에게|관련|에|의|을|를|은|는|이|가|와|과|도|및)$/,'')).map(t=>t.length>2?t.replace(/분야$/,''):t).filter(Boolean);
+  toks=toks.filter(t=>{if(/^프로젝트(형|원조)$/.test(t)){if(!s.aidTypes.includes('프로젝트 원조'))s.aidTypes.push('프로젝트 원조');return false;}
+    if(/^(예산지원|채무구제|봉사단|연수생)$/.test(t)){const ty=D.ty.find(x=>x.includes(t.replace('연수생','연수생 교육')));if(ty){s.aidTypes.push(ty);return false;}}return true;});
+  const STOP=new Set(['사업','사업들','프로젝트','알려줘','보여줘','찾아줘','정보','중','대한','지원','현황','목록','리스트','무엇','어떤','있나','있어','뭐','대해','년','분야','관련','어디','가장','큰','많은','전체','모든','한국','oda','국가','나라','기관','중에서','중에','지원한','지원된','지원액','몇','건','개']);
+  toks=toks.filter(t=>!STOP.has(t.toLowerCase())&&t.length>=1);
+  const kw=[];
+  toks.forEach(t=>{
+    const g=Object.entries(SEC_ALIAS).find(([k,arr])=>k==t||arr.includes(t.toLowerCase()));
+    if(g&&['보건','교육','교통','에너지','환경','농업','금융','통신','무역','관광','산업','행정','공공행정','인도적','식수'].includes(t)) {if(!s.sectorGroups.includes(g[0]))s.sectorGroups.push(g[0]);}
+    else kw.push([t]);
+  });
+  s.keywords=kw;
+  if(s.limit&&!s.groupBy)s.sort='amount';
+  return s;
+}
+
+/* ---- 조건 검증 (사전에 없는 값은 제외하고 표시) ---- */
+function validate(spec){
+  const warn=[];
+  const chk=(arr,dict,label,partial)=>(arr||[]).filter(v=>{
+    const ok=partial?dict.some(d=>d.includes(v)):dict.includes(v); if(!ok)warn.push(`${label} '${v}' 은(는) 자료에 없어 제외`); return ok;});
+  spec.years=(spec.years||[]).map(Number).filter(y=>{const ok=SYEARS.includes(y);if(!ok)warn.push(`${y}년 자료 없음(2015~2025만 보유)`);return ok;});
+  spec.agencies=chk(spec.agencies,D.ag,'기관');
+  spec.countries=chk(spec.countries,D.c,'국가');
+  spec.regions=chk(spec.regions,D.rg,'지역',true);
+  spec.sectorGroups=chk(spec.sectorGroups,D.g,'분야');
+  spec.sectorText=chk(spec.sectorText,D.sec,'세부분야',true);
+  spec.aidTypes=chk(spec.aidTypes,D.ty,'원조유형');
+  spec.executors=(spec.executors||[]);
+  spec.keywords=(spec.keywords||[]).map(g=>Array.isArray(g)?g:[g]).filter(g=>g.length&&g.some(Boolean));
+  if(!MET[spec.metric])spec.metric='cm';
+  return warn;
+}
+function match(r,s){
+  if(s.years.length&&!s.years.includes(r.y))return false;
+  if(s.loan==='유상'&&!r.L)return false; if(s.loan==='무상'&&r.L)return false;
+  if(s.agencies.length&&!s.agencies.includes(D.ag[r.ag]))return false;
+  if(s.countries.length&&!s.countries.includes(D.c[r.c]))return false;
+  if(s.regions.length&&!s.regions.some(x=>(D.rg[r.rg]||'').includes(x)))return false;
+  if(s.sectorGroups.length&&!s.sectorGroups.includes(D.g[r.g]))return false;
+  if(s.sectorText.length&&!s.sectorText.some(x=>(D.sec[r.sec]||'').includes(x)))return false;
+  if(s.aidTypes.length&&!s.aidTypes.includes(D.ty[r.ty]))return false;
+  if(s.executors.length&&!s.executors.some(x=>(D.ex[r.ex]||'').includes(x)))return false;
+  const mk=s.markers||[];
+  if(mk.length){const f={gender:r.mg>0,climate_mitigation:r.mc>0,climate_adaptation:r.ma>0};
+    if(s.markersAny? !mk.some(k=>f[k]) : !mk.every(k=>f[k]))return false;}
+  if(s.minAmount!=null&&r[s.metric]<s.minAmount)return false;
+  if(s.newOnly&&!(r.cm>0))return false;
+  if(s.exclUnalloc&&(D.c[r.c]||'').includes('미배분'))return false;
+  if(s.keywords.length){
+    const hay=((T[r.nk]||'')+' '+(T[r.ne]||'')+' '+(T[r.ds]||'')+' '+(D.sec[r.sec]||'')+' '+(D.ex[r.ex]||'')).toLowerCase();
+    for(const g of s.keywords) if(!g.some(k=>k&&hay.includes(String(k).toLowerCase())))return false;
+  }
+  return true;
+}
+const GB={country:['수원국',r=>D.c[r.c]],sector:['분야 대분류',r=>D.g[r.g]],agency:['자료제출기관',r=>D.ag[r.ag]],year:['보고년도',r=>r.y],region:['지역',r=>D.rg[r.rg]||'(미상)'],aidType:['원조유형',r=>D.ty[r.ty]||'(미상)'],executor:['사업실시기관',r=>D.ex[r.ex]||'(미상)']};
+
+let lastList=[],shown=0,curSpec=null;
+function runSpec(spec,via){
+  const box=document.getElementById('results'); box.style.display='block';
+  spec=Object.assign({intent:'list',years:[],loan:null,agencies:[],countries:[],regions:[],sectorGroups:[],sectorText:[],aidTypes:[],executors:[],keywords:[],markers:[],metric:'cm',groupBy:null,sort:'amount',order:'desc',limit:null},spec);
+  if(spec.stats){spec.intent='aggregate';if(!spec.groupBy)spec.groupBy='year';}
+  const warn=validate(spec); curSpec=spec;
+  const rs=P.filter(r=>match(r,spec)); const m=spec.metric;
+  const tags=[];
+  if(spec.years.length)tags.push(spec.years.join('·')+'년'); else tags.push('2015~2025 전체');
+  if(spec.loan)tags.push(spec.loan);
+  spec.agencies.forEach(a=>tags.push(a)); spec.countries.forEach(a=>tags.push(a)); spec.regions.forEach(a=>tags.push('지역: '+a));
+  spec.sectorGroups.forEach(a=>tags.push('분야: '+a)); spec.sectorText.forEach(a=>tags.push('세부분야: '+a)); spec.aidTypes.forEach(a=>tags.push(a));
+  spec.executors.forEach(a=>tags.push('실시기관: '+a));
+  (spec.markers||[]).forEach(k=>tags.push({gender:'성평등 마커',climate_mitigation:'기후 완화 마커',climate_adaptation:'기후 적응 마커'}[k]||k));
+  spec.keywords.forEach(g=>tags.push('키워드: '+g.join(' 또는 ')));
+  if(spec.groupBy)tags.push(GB[spec.groupBy][0]+'별 집계');
+  if(spec.exclUnalloc)tags.push('지역 미배분 제외'); if(spec.newOnly)tags.push('신규약정(약정액>0)'); if(spec.minAmount!=null)tags.push(`${MET[m]} ${fmt(spec.minAmount,2)}백만달러 이상`);
+  tags.push('지표: '+MET[m]); if(spec.limit)tags.push('상위 '+spec.limit);
+  const BACK=`<button class="btn" data-back>← 처음 화면으로</button>`;
+  let html=`<div class="rbar"><h2>검색 결과</h2>${BACK}</div><div class="interp"><span class="lbl">${via?`해석(${via})`:'조건'}</span>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${warn.map(w=>`<span class="tag warn">${esc(w)}</span>`).join('')}</div>`;
+  if(spec.summary)html+=`<div class="note" style="margin:-4px 0 8px">${esc(spec.summary)}</div>`;
+  const tot=rs.reduce((s,r)=>s+r[m],0);
+  if(!rs.length){box.innerHTML=html+`<div class="empty">조건에 맞는 사업이 원자료에 없습니다. 조건을 줄이거나 다른 표현으로 검색해 보세요.</div>`;bindBack();box.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(spec.intent==='aggregate'&&spec.groupBy&&GB[spec.groupBy]){
+    const [lab,fn]=GB[spec.groupBy]; const a={};
+    rs.forEach(r=>{const k=fn(r);const o=(a[k]=a[k]||{v:0,n:0,pn:0,ps:0,mn:null,mx:null});o.v+=r[m];o.n++;
+      if(r[m]>0){o.pn++;o.ps+=r[m];(o.vals=o.vals||[]).push(r[m]);if(!o.mn||r[m]<o.mn[m])o.mn=r;if(!o.mx||r[m]>o.mx[m])o.mx=r;}});
+    const ST=!!spec.stats;
+    const BIN=[[0,0.1,'0.1 미만'],[0.1,0.5,'0.1~0.5'],[0.5,1,'0.5~1'],[1,3,'1~3'],[3,5,'3~5'],[5,10,'5~10'],[10,50,'10~50'],[50,100,'50~100'],[100,300,'100~300'],[300,Infinity,'300 이상']];
+    const modeBin=vals=>{if(!vals||!vals.length)return null;const c=BIN.map(()=>0);vals.forEach(v=>{const i=BIN.findIndex(b=>v>=b[0]&&v<b[1]);c[i<0?BIN.length-1:i]++;});const mx=Math.max(...c);const idx=c.map((n,i)=>n===mx?i:-1).filter(i=>i>=0);return {lab:idx.map(i=>BIN[i][2]).join(', '),n:mx,p:mx/vals.length*100};};
+    const mbc=o=>{const b=modeBin(o.vals);return b?`<td class="n mb">${b.lab}<span class="sub">${b.n.toLocaleString()}건 · ${fmt(b.p)}%</span></td>`:'<td class="n">-</td>';}; const fs=v=>fmt(v,Math.abs(v)>0&&Math.abs(v)<0.01?4:2); const pAll=rs.filter(r=>r[m]>0); const med=vals=>{if(!vals||!vals.length)return null;const v=[...vals].sort((x,y)=>x-y),h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2;};
+    const stc=(o)=>!ST?'':(o.pn?`<td class="n">${fs(o.ps/o.pn)}<span class="sub">${o.pn.toLocaleString()}건 기준</span></td><td class="n">${fs(med(o.vals))}<span class="sub">평균의 ${o.ps?fmt(med(o.vals)/(o.ps/o.pn)*100,0):'-'}%</span></td>${mbc(o)}${[o.mn,o.mx].map(r=>`<td class="n st"><a href="#" data-i="${r.i}">${fs(r[m])}</a><span class="sub" title="${esc(T[r.nk]||T[r.ne]||'')}">${esc(T[r.nk]||T[r.ne]||'')}</span></td>`).join('')}`:'<td class="n">-</td><td class="n">-</td><td class="n">-</td><td class="n">-</td><td class="n">-</td>');
+    let rows=Object.entries(a);
+    rows.sort(spec.groupBy==='year'?(x,y)=>x[0]-y[0]:(x,y)=>(spec.order==='asc'?1:-1)*(x[1].v-y[1].v));
+    if(spec.limit)rows=rows.slice(0,spec.limit);
+    const pSum=pAll.reduce((x,r)=>x+r[m],0); const gmn=pAll.reduce((x,r)=>!x||r[m]<x[m]?r:x,null), gmx=pAll.reduce((x,r)=>!x||r[m]>x[m]?r:x,null);
+    html+=`<div class="answer">조건에 맞는 레코드 <b>${rs.length.toLocaleString()}건</b>, ${MET[m]} 합계 <b>${fmt(tot,2)}</b> 백만달러${ST&&pAll.length?` · 사업당 평균 <b>${fmt(pSum/pAll.length,2)}</b>, 중앙값 <b>${fs(med(pAll.map(r=>r[m])))}</b>, 최저 <b>${fs(gmn[m])}</b>, 최고 <b>${fmt(gmx[m],2)}</b>, 최빈 구간 <b>${modeBin(pAll.map(r=>r[m])).lab}</b> 백만달러(${MET[m]} 0 초과 ${pAll.length.toLocaleString()}건 기준)`:''}</div>
+    ${ST?'<div class="swipe">표를 옆으로 밀면 중앙값·최빈 구간·최저·최고를 볼 수 있습니다 →</div>':''}<div class="tscroll"><table class="${ST?'stats':''}"><thead><tr>${spec.groupBy==='year'?'':'<th style="width:52px">순위</th>'}<th>${lab}</th><th class="n">건수</th><th class="n">${MET[m]}</th><th class="n">비중</th>${ST?`<th class="n">평균</th><th class="n">중앙값</th><th class="n">최빈 구간</th><th class="n">최저</th><th class="n">최고</th>`:''}</tr></thead><tbody>${
+      rows.map(([k,o],i)=>`<tr class="click" data-k="${esc(k)}">${spec.groupBy==='year'?'':`<td>${i+1}</td>`}<td>${esc(k)}</td><td class="n">${o.n}</td><td class="n">${fmt(o.v,2)}</td><td class="n">${tot?fmt(o.v/tot*100):'-'}%</td>${stc(o)}</tr>`).join('')}${ST&&rows.length>1?`<tr class="sumrow">${spec.groupBy==='year'?'':'<td></td>'}<td>전체</td><td class="n">${rs.length.toLocaleString()}</td><td class="n">${fmt(tot,2)}</td><td class="n">100.0%</td>${stc({pn:pAll.length,ps:pSum,mn:gmn,mx:gmx,vals:pAll.map(r=>r[m])})}</tr>`:''}</tbody></table></div>
+    <p class="note">행을 누르면 해당 항목의 개별 사업 목록을 볼 수 있습니다.${ST?` 평균·중앙값·최빈 구간·최저·최고는 ${MET[m]}이 0보다 큰 사업만으로 계산했습니다(0은 이전 연도에 약정한 계속 사업, 음수는 감액·취소). 중앙값은 사업을 금액순으로 세웠을 때 가운데 값이며, 아래 비율이 100%보다 많이 낮을수록 평균이 소수의 대형 사업에 끌려 올라가 있다는 뜻입니다. 최빈 구간은 사업 규모를 0.1·0.5·1·3·5·10·50·100·300백만달러 경계로 나눈 10개 구간 중 사업 수가 가장 많은 구간이며(하한 포함·상한 미포함), 아래 숫자는 그 구간의 사업 수와 비율입니다. 사업 수가 같은 구간이 여럿이면 함께 표시합니다. 최저·최고 금액을 누르면 해당 사업의 상세정보가 열리며, 금액 아래에 사업명을 표시합니다.`:''}</p><div class="backbar">${BACK}</div>`;
+    box.innerHTML=html; bindBack();
+    box.querySelectorAll('td.st a').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();openModal(+a.dataset.i);});
+    box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{
+      const k=tr.dataset.k, ns=JSON.parse(JSON.stringify(spec)); ns.intent='list'; ns.groupBy=null; ns.limit=null; ns.summary='';
+      ({country:()=>ns.countries=[k],sector:()=>ns.sectorGroups=[k],agency:()=>ns.agencies=[k],year:()=>ns.years=[+k],region:()=>ns.regions=[k],aidType:()=>ns.aidTypes=[k],executor:()=>ns.executors=[k]})[spec.groupBy]();
+      runSpec(ns);
+    });
+  } else {
+    let list=[...rs];
+    const so=spec.order==='asc'?1:-1;
+    if(spec.sort==='year')list.sort((a,b)=>b.y-a.y||b[m]-a[m]);
+    else if(spec.sort==='name')list.sort((a,b)=>nm(a).localeCompare(nm(b),'ko'));
+    else list.sort((a,b)=>so*(a[m]-b[m]));
+    if(spec.limit)list=list.slice(0,spec.limit);
+    lastList=list; shown=0;
+    html+=`<div class="answer">조건에 맞는 사업 <b>${rs.length.toLocaleString()}건</b>${spec.limit?` 중 상위 ${list.length}건`:''} · ${MET[m]} 합계 <b>${fmt(tot,2)}</b> 백만달러 <span class="note">(사업명을 누르면 상세정보)</span></div>
+    <ul class="plist" id="plist"><li class="hd"><span class="nm" style="color:inherit">사업명</span><span class="c-ty">구분</span><span class="c-amt">${MET[m]}(백만달러)</span><span class="c-yr">보고년도</span></li></ul><div class="more" id="more"></div><div class="backbar">${BACK}</div>`;
+    box.innerHTML=html; bindBack(); moreList();
+  }
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function bindBack(){document.querySelectorAll('#results [data-back]').forEach(b=>b.onclick=goHome);}
+function goHome(){const box=document.getElementById('results');box.style.display='none';box.innerHTML='';document.getElementById('q').value='';window.scrollTo({top:0,behavior:'smooth'});}
+function moreList(){
+  const ul=document.getElementById('plist'); const n=Math.min(shown+50,lastList.length);
+  const m=curSpec.metric;
+  ul.insertAdjacentHTML('beforeend',lastList.slice(shown,n).map(r=>`<li data-i="${r.i}"><span class="nm">${esc(nm(r))}</span><span class="c-ty"><span class="badge${r.L?' L':''}">${r.L?'유상':'무상'}</span></span><span class="c-amt">${fmt(r[m],2)}</span><span class="c-yr">${r.y}</span></li>`).join(''));
+  shown=n;
+  ul.onclick=e=>{const li=e.target.closest('li');if(li&&li.dataset.i)openModal(+li.dataset.i);};
+  document.getElementById('more').innerHTML=shown<lastList.length?`<button class="btn" id="mb">더 보기 (${shown}/${lastList.length})</button>`:'';
+  const mb=document.getElementById('mb'); if(mb)mb.onclick=moreList;
+}
+
+/* ===================== 상세 팝업 ===================== */
+const MK=['해당 없음','부수적 목적','주요 목적'];
+function openModal(i){
+  const r=P[i]; const ov=document.getElementById('ov');
+  const kv=(k,v)=>v===undefined||v===null||v===''?'':`<div class="k">${k}</div><div>${v}</div>`;
+  const hist=r.crs?P.filter(x=>x.crs===r.crs&&D.ag[x.ag]===D.ag[r.ag]).sort((a,b)=>a.y-b.y):[r];
+  document.getElementById('modal').innerHTML=`<button class="x" aria-label="닫기">×</button>
+   <h3>${esc(T[r.nk]||T[r.ne])}</h3><div class="en">${esc(T[r.ne]||'')}</div>
+   <div class="kv">
+    ${kv('보고년도',r.y)}${kv('유·무상',r.L?'<b>유상</b> (차관)':'무상')}
+    ${kv('자료제출기관',esc(D.ag[r.ag]))}${kv('사업실시기관',esc(D.ex[r.ex]))}
+    ${kv('수원국 / 지역',esc(D.c[r.c])+(D.rg[r.rg]?` <span class="note">(${esc(D.rg[r.rg])})</span>`:''))}
+    ${kv('자금형태',esc(D.fm[r.fm]))}${kv('원조유형',esc(D.ty[r.ty]))}${kv('양자/다자',esc(D.bm[r.bm]))}${kv('사업구분',esc(D.pc[r.pc]))}
+    ${kv('사업분야',esc(D.sec[r.sec])+` <span class="note">(${esc(r.sc||'')} · ${esc(D.g[r.g])})</span>`)}
+    ${kv('SDGs',esc(r.sdg))}${kv('사업기간',esc((r.sd||'?')+' ~ '+(r.ed||'?')))}${kv('약정일',esc(r.cd))}
+    ${kv('사업설명',esc(T[r.ds]))}
+    ${kv('금액(백만달러)',`약정 ${fmt(r.cm,3)} · 지출 ${fmt(r.di,3)} · 순지출 ${fmt(r.nd,3)} · 증여등가 ${fmt(r.ge,3)}${r.rc?` · 회수 ${fmt(r.rc,3)}`:''}`)}
+    ${r.L?kv('차관 조건',`이자율 ${esc(r.ir||'-')} (원자료 표기) · 상환방식 ${esc(D.rp[r.rp]||'-')} · 상환기간 ${esc(r.fr||'?')} ~ ${esc(r.lr||'?')}`):''}
+    ${kv('정책마커',`성평등 ${MK[r.mg]} · 기후 완화 ${MK[r.mc]} · 기후 적응 ${MK[r.ma]}`)}
+    ${kv('사업번호 / CRS번호',esc((r.id||'-')+' / '+(r.crs||'-')))}
+   </div>
+   ${(()=>{if(hist.length<2)return `<div class="hist1"><span class="badge">단일 연도 보고</span> <span class="note">동일 CRS번호의 다른 보고년도 자료가 없습니다.</span></div>`;
+     const by={};hist.forEach(x=>by[x.y]=x);
+     const nm=T[r.nk]||T[r.ne]||'';const diff=hist.filter(x=>(T[x.nk]||T[x.ne]||'')!==nm);
+     const sc=hist.reduce((a,x)=>a+x.cm,0),sd=hist.reduce((a,x)=>a+x.di,0),nc=hist.filter(x=>x.cm>0).length;
+     return `<h4>연도별 약정액 이력 <span class="badge multi">다년 보고 사업 · 보고연도 ${hist.length}개</span></h4>
+     <table class="hist"><thead><tr><th>보고년도</th><th>약정일</th><th class="n">약정액</th><th class="n">지출액</th></tr></thead><tbody>${SYEARS.filter(y=>y>=hist[0].y&&y<=hist[hist.length-1].y).map(y=>{const x=by[y];
+       if(!x)return `<tr class="nr"><td>${y}</td><td colspan="3">보고 없음</td></tr>`;
+       const d=diff.includes(x);
+       return `<tr${x.i===r.i?' class="cur"':''}><td>${y}${d?'<sup>※</sup>':''}</td><td>${esc(x.cd||'-')}</td><td class="n">${fmt(x.cm,3)}</td><td class="n">${fmt(x.di,3)}</td></tr>`;}).join('')}
+     <tr class="sum"><td>합계</td><td></td><td class="n">${fmt(sc,3)}</td><td class="n">${fmt(sd,3)}</td></tr></tbody></table>
+     <p class="note">단위: 백만달러. 굵은 행이 현재 보고년도입니다. 약정액이 보고된 연도는 ${nc}개이며, 합계는 연도별 보고액을 단순 합산한 값이므로 사업명에 표기된 총액과 다를 수 있습니다.${hist[0].y===2015?' 보유 자료가 2015년 보고분부터이므로, 그 이전 연도 약정은 표에 없습니다.':''}</p>
+     ${diff.length?`<p class="note">※ 해당 연도의 사업명이 현재 연도와 다릅니다.</p><ul class="hnames">${diff.map(x=>`<li><b>${x.y}</b> ${esc(T[x.nk]||T[x.ne]||'')}</li>`).join('')}</ul>`:''}`;})()}
+   <p class="note">원문 확인: <a href="https://odakorea.go.kr/kor/Main" target="_blank" rel="noopener">ODA 통합 누리집</a></p>`;
+  ov.classList.add('on');
+  ov.querySelector('.x').onclick=closeModal;
+}
+function closeModal(){document.getElementById('ov').classList.remove('on');}
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+load().catch(e=>{document.getElementById('mode').textContent='데이터를 불러오지 못했습니다: '+e.message;});
+</script>
+</body>
+</html>
