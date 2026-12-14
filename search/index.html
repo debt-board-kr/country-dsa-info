@@ -733,8 +733,13 @@ function line(t){
   if(m)return '<span class="ln hg"><b>'+esc(m[1])+(k===':'?' :':'')+'</b>'+(k==='='?'<span class="eq">=</span>':'')+'<span class="df">'+esc(m[2])+'</span></span>';
   return '<span class="ln">'+esc(t)+'</span>';}
 function conv(el){
-  if(el.dataset.fm||el.children.length)return;
-  var t=el.textContent.trim();if(t.length<60){el.dataset.fm='s';return;}
+  if(el.dataset.fm)return;
+  if(el.children.length){el.dataset.fm='m';el.classList.add('fitme');
+    var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[],n;while(n=w.nextNode())ns.push(n);
+    ns.forEach(function(tn){var ps=tn.nodeValue.split(SPL);if(ps.length<2)return;var f=document.createDocumentFragment();
+      ps.forEach(function(x,i){f.appendChild(document.createTextNode(x));if(i<ps.length-1)f.appendChild(document.createElement('br'));});tn.parentNode.replaceChild(f,tn);});
+    return;}
+  var t=el.textContent.trim();if(t.length<60){el.dataset.fm='s';el.classList.add('fitme');return;}
   var parts=t.split(SPL);
   /* 한 문장 안의 '구분 기준(원자료): A = ... ; B = ...' 형태는 첫 문장 앞머리와 정의를 분리 */
   var out=[];parts.forEach(function(p){var m=p.match(/^(.{2,30}?\(원자료\)):\s(.+)$/);if(m){out.push(m[1]+':');out.push(m[2]);}else out.push(p);});
@@ -756,7 +761,7 @@ function fit(box){
 var busy=false,tm=null;
 function run(){if(busy)return;busy=true;
   try{document.querySelectorAll(SEL).forEach(conv);
-    document.querySelectorAll('.ln:not(.hg),.ln.hg>.df').forEach(fit);}catch(e){}
+    document.querySelectorAll('.ln:not(.hg),.ln.hg>.df,.fitme').forEach(fit);}catch(e){}
   busy=false;}
 function sched(){clearTimeout(tm);tm=setTimeout(run,60);}
 new MutationObserver(function(ms){if(busy)return;sched();}).observe(document.body,{childList:true,subtree:true});
