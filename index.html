@@ -436,12 +436,18 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 @media (max-width:640px){#summary thead th:nth-child(3),#summary td:nth-child(3){min-width:0;padding:0}}
 
 #summary tbody td{vertical-align:middle}
+
+.c-head .grade.gr-low{border-left-color:var(--r-low);background:var(--r-low-bg)}.c-head .grade.gr-low .g-val{color:var(--r-low)}
+.c-head .grade.gr-mid{border-left-color:var(--r-mid);background:var(--r-mid-bg)}.c-head .grade.gr-mid .g-val{color:var(--r-mid)}
+.c-head .grade.gr-high{border-left-color:var(--r-high);background:var(--r-high-bg)}.c-head .grade.gr-high .g-val{color:var(--r-high)}
+.c-head .grade.gr-crisis{border-left-color:var(--r-crisis);background:var(--r-crisis-bg)}.c-head .grade.gr-crisis .g-val{color:var(--r-crisis)}
+.c-head .grade.gr-na{border-left-color:var(--r-na);background:var(--r-na-bg)}.c-head .grade.gr-na .g-val{color:var(--r-na)}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 8.2 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 8.3 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1129,7 +1135,7 @@ function renderCountries(){
         ${(x.notes||[]).map(n=>`<p class="note" style="margin-top:2px">${esc(n)}</p>`).join("")}</div>`;}
     return `<article class="country" id="${c.id}">
       <div class="c-head"><span class="rk">${c.rank>=900?"–":String(c.rank).padStart(2,"0")}</span><h3>${esc(c.name)}</h3>${EN[c.id]?`<span class="en">${EN[c.id]}</span>`:""}${chip(c)}<span class="fw">${c.fw==="MAC"?"MAC-SRDSF":"LIC-DSF"}</span>${faTag(c)}
-        <div class="grade"><span class="g-lbl">${c.fw==="MAC"?"IMF 국가채무 스트레스 위험<small>MAC-SRDSF(LIC DSA 등급 아님)</small>":"IMF·WB DSA 채무위험등급<small>LIC-DSF</small>"}</span><span class="g-val">${esc(c.rl)}</span><span class="g-src">${c.info&&c.info[0]&&c.info[0][1]?"("+esc(c.info[0][1])+")":""}</span></div>
+        <div class="grade gr-${c.risk}"><span class="g-lbl">${c.fw==="MAC"?"IMF 국가채무 스트레스 위험<small>MAC-SRDSF(LIC DSA 등급 아님)</small>":"IMF·WB DSA 채무위험등급<small>LIC-DSF</small>"}</span><span class="g-val">${esc(c.rl)}</span><span class="g-src">${c.info&&c.info[0]&&c.info[0][1]?"("+esc(c.info[0][1])+")":""}</span></div>
         <span class="edcf"><span class="edcf-amt">EDCF 승인 ${esc(c.edcf)}</span> <span class="src">(EDCF 국가별 지원실적, '25.12월말 기준)</span><button type="button" class="rbtn" data-id="${c.id}">보고서</button><a class="top-link" href="#summary">↑ 총괄</a></span></div>
       <div class="c-body">
         ${OVR[c.id]?`<div class="blk wide ovrow"><div class="ov"><h4>국가 개황 <span class="src">(수출입은행 해외경제연구소, 2026 세계국가편람, '25.12월, p.${OVR[c.id][0]})</span></h4><dl>${OVK.map((k,i)=>{let v=esc(OVR[c.id][i+1]);if(k==="국가원수"&&HOS[c.id]){const x=HOS[c.id];v=`${esc(x[0])} <span class="upd">갱신</span><span class="src" style="display:block">${esc(x[1])}; 편람 기재: ${esc(x[2])}</span>`;}return `<div class="kv${i>=8?" full":""}"><dt>${k}</dt><dd>${v}</dd></div>`;}).join("")}</dl></div><div class="facol">${rtBlock(c)}${tfaBlock(c)}</div></div>`:""}
@@ -1232,21 +1238,23 @@ const RS={
   sqH:`font-family:${RF.ul};color:#0000ff`,
   ci:`margin:4pt 0;padding-left:2.6em;text-indent:-1.3em;font-family:${RF.mj};font-size:15pt;line-height:160%;color:#000;text-align:justify`,
   src:`font-family:${RF.mg};font-size:10pt;color:#555`,
-  note:`margin:2pt 0 2pt 2.6em;font-family:${RF.mg};font-size:12pt;line-height:150%;color:#000`,
+  note:`margin:2pt 0 2pt 2.6em;padding-left:1em;text-indent:-1em;font-family:${RF.mg};font-size:12pt;line-height:150%;color:#000`,
   tTitle:`margin:14pt 0 4pt;text-align:center;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-decoration:underline;color:#000`,
   tbl:`border-collapse:collapse;width:100%;border-top:1.5px solid #9ca1ad;border-bottom:1px solid #808080`,
   th:`background:#0070c0;font-family:${RF.mg};font-size:12pt;font-weight:bold;color:#fff;text-align:center;padding:4pt 5pt;border-bottom:1px solid #0070c0;border-left:1px solid #fff`,
   td:`font-family:${RF.mg};font-size:11pt;color:#000;padding:4pt 5pt;border-top:1px solid #b2b2b2;border-left:1px solid #b2b2b2;text-align:center`,
   fn:`margin:3pt 0 0;font-family:${RF.mg};font-size:10pt;line-height:140%;color:#000`};
+const rMk=(m,w)=>`<span style="display:inline-block;width:${w}em;text-indent:0">${m}</span>`;
+const RC={low:"#2e7d4f",mid:"#a86a00",high:"#c0461b",crisis:"#9b1c2c",na:"#6b7780"};
 const rSB=e=>e.replace(/([가-힣]\.)\s+(?=[가-힣A-Z0-9(\[<])/g,"$1<br>");
 const rlw=t=>{const m=String(t).match(/^([^,:(（]{2,16}):\s?/);if(!m)return 0;let w=0;for(const ch of m[1])w+=/[가-힣]/.test(ch)?1:/[A-Z0-9]/.test(ch)?.68:.55;return +(w*1.04+.75).toFixed(2);};
 const rEmph=t=>{const e=esc(t);const m=e.match(/^([^,:(（]{2,28}):\s?/);return m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e);};
 ["dia","sq","ci"].forEach(k=>{RS[k]+=";letter-spacing:-.015em;word-break:keep-all";});
 const rSrc=s=>s?` <span style="${RS.src}">(${esc(s)})</span>`:"";
-const rSq=(h,item)=>`<p style="${RS.sq}">□ <span style="${RS.sqH}">(${esc(h)})</span> ${item?rEmph(item[0])+rSrc(item[1]):""}</p>`;
+const rSq=(h,item)=>`<p style="${RS.sq}">${rMk("□",1.4)}<span style="${RS.sqH}">(${esc(h)})</span> ${item?rEmph(item[0])+rSrc(item[1]):""}</p>`;
 const rSplit=([t,s])=>{if(!s){const m=t.match(/^(.*?)\s*\(((?:IMF|EDCF)[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/);if(m)return [(m[1]+(m[3]?" "+m[3]:"")).trim(),m[2]];}return [t,s];};
-const rCi=x=>{const [t,s]=rSplit(x);const w=rlw(t);return `<p style="${RS.ci}${w?`;padding-left:${(2.6+w).toFixed(2)}em;text-indent:-${(1.3+w).toFixed(2)}em`:""}">○ ${rEmph(t)}${rSrc(s)}</p>`;};
-const rNote=t=>`<p style="${RS.note}">* ${rSB(esc(t).replace(/^※\s*/,""))}</p>`;
+const rCi=x=>{const [t,s]=rSplit(x);const w=rlw(t);return `<p style="${RS.ci}${w?`;padding-left:${(2.6+w).toFixed(2)}em;text-indent:-${(1.3+w).toFixed(2)}em`:""}">${rMk("○",1.3)}${rEmph(t)}${rSrc(s)}</p>`;};
+const rNote=t=>`<p style="${RS.note}">${rMk("*",1)}${rSB(esc(t).replace(/^※\s*/,""))}</p>`;
 function rGroup(h,items){if(!items||!items.length)return "";
   const real=items.filter(x=>x[1]||!/^※/.test(x[0])),notes=items.filter(x=>!x[1]&&/^※/.test(x[0]));
   if(!real.length)return rSq(h,null)+notes.map(x=>rNote(x[0])).join("");
@@ -1273,15 +1281,15 @@ function rCountry(c,o,suffix,today){
   let n=0;const fwN=c.fw==="MAC"?"MAC-SRDSF":"LIC-DSF";
   const info=c.info.filter(x=>x[1]);const infoN=c.info.filter(x=>!x[1]);
   const boldRisk=t=>esc(t).replace(/(In debt distress|Unsustainable|Moderate|High|Low)/,"<b>$1</b>");
-  let dia=info.map(([t,s])=>`<p style="${RS.dia}">◇ ${rSB(boldRisk(t))}${rSrc(s)}</p>`).join("");
-  dia+=`<p style="${RS.dia}">◇ EDCF 승인 <b>${esc(c.edcf)}</b>${c.rank>=900?"":`, 전체 지원국 중 ${c.rank}위`}${rSrc("EDCF 국가별 지원실적, '25.12월말 기준")}</p>`;
+  let dia=info.map(([t,s])=>`<p style="${RS.dia}">${rMk("◇",1.5)}${rSB(boldRisk(t))}${rSrc(s)}</p>`).join("");
+  dia+=`<p style="${RS.dia}">${rMk("◇",1.5)}EDCF 승인 <b>${esc(c.edcf)}</b>${c.rank>=900?"":`, 전체 지원국 중 ${c.rank}위`}${rSrc("EDCF 국가별 지원실적, '25.12월말 기준")}</p>`;
   if(o.rt){const k=KEXIM[c.id],oe=OECD[c.id];const p=[];if(k)p.push(`수출입은행 ${k}`);if(oe)p.push(`OECD ${oe[0]}`);
-    if(p.length)dia+=`<p style="${RS.dia}">◇ 신용등급: ${esc(p.join(", "))}${rSrc([k?KEXIM_SRC:"",oe?"OECD Country Risk Classifications, '26.10월":""].filter(Boolean).join("; "))}</p>`;}
+    if(p.length)dia+=`<p style="${RS.dia}">${rMk("◇",1.5)}신용등급: ${esc(p.join(", "))}${rSrc([k?KEXIM_SRC:"",oe?"OECD Country Risk Classifications, '26.10월":""].filter(Boolean).join("; "))}</p>`;}
   {const f=TFA[c.id]||{},v=faCur(c),eg=faEgy(c);let s;
     if(v)s=`FA 체결국: <b>${esc(v[0])}년 기본약정</b>(${esc(v[1])}, ${esc(v[3])} 발효)`;
     else if(eg)s=`EDCF 차관 기본협정(${esc(eg[1])}, ${esc(eg[3])} 발효, 기간 미표기; 명칭은 Framework Agreement이나 실질은 차관공여협정 성격으로 판단)`;
     else s=`유효 FA 없음${f.last?`(최근 ${esc(f.last[0])}년 기본약정)`:""}`;
-    dia+=`<p style="${RS.dia}">◇ ${s}${rSrc(TFA_SRC)}</p>`;}
+    dia+=`<p style="${RS.dia}">${rMk("◇",1.5)}${s}${rSrc(TFA_SRC)}</p>`;}
   let h=`<div class="r-page"><p style="${RS.title}">${esc(c.name)} ${esc(suffix)}</p><p style="${RS.meta}">${today} · 분석틀 ${fwN} · 근거: IMF·WB DSA, IMF Article IV${o.pcl&&PCL[c.id]?", 파리클럽":""}</p>`;
   h+=rSec(++n,"채무위험 개요")+`<table style="${RS.box}"><tr><td style="${RS.boxTd}">${dia}</td></tr></table>`+infoN.map(x=>rNote(x[0])).join("");
   if(o.debt){const x=DS[c.id];if(x){[["공공채무 규모",x.pub.size],["공공채무 구조",x.pub.str],["대외채무(외채) 규모",x.ext.size],["대외채무(외채) 구조",x.ext.str]].forEach(([t,a])=>{if(a&&a.length)h+=rGroup(t,a);});}else if(c.debt)h+=rGroup("채무 규모",c.debt);}
@@ -1316,7 +1324,7 @@ const RS2={
   boxHd:`background:${C2.blue};color:#fff;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-align:center;padding:3pt 0;letter-spacing:.3em`,
   par:`margin:3pt 0;padding-left:1.1em;text-indent:-1.1em;font-family:${RF.mg};font-size:11pt;line-height:160%;color:#000;text-align:justify`,
   sub:`margin:2pt 0;padding-left:2.1em;text-indent:-1em;font-family:${RF.mg};font-size:11pt;line-height:160%;color:#000;text-align:justify`,
-  note:`margin:2pt 0 2pt 1.1em;font-family:${RF.mg};font-size:9.5pt;line-height:150%;color:#000`};
+  note:`margin:2pt 0 2pt 1.1em;padding-left:1em;text-indent:-1em;font-family:${RF.mg};font-size:9.5pt;line-height:150%;color:#000`};
 ["par","sub"].forEach(k=>{RS2[k]+=";letter-spacing:-.015em;word-break:keep-all";});
 /* 근거 괄호(출처 표기)를 제거해 본문만 남김 — 보고서 하단 '자료'로 일괄 표기 */
 function r2Strip(t){let s=String(t),out="",i=0;
@@ -1324,7 +1332,7 @@ function r2Strip(t){let s=String(t),out="",i=0;
       const g=s.slice(i,j+1);if(/Report|DSA|Article IV|Table \d|국회 결의|EDCF 국가별/.test(g)){i=j+1;continue;}}
     out+=s[i];i++;}
   return out.replace(/\s+([,.;])/g,"$1").replace(/\s{2,}/g," ").trim();}
-const r2Sub=t=>{const w=rlw(t),e=esc(t),m=e.match(/^([^,:(（]{2,28}):\s?/);return `<p style="${RS2.sub}${w?`;padding-left:${(2.1+w).toFixed(2)}em;text-indent:-${(1+w).toFixed(2)}em`:""}">· ${m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e)}</p>`;};
+const r2Sub=t=>{const w=rlw(t),e=esc(t),m=e.match(/^([^,:(（]{2,28}):\s?/);return `<p style="${RS2.sub}${w?`;padding-left:${(2.1+w).toFixed(2)}em;text-indent:-${(1+w).toFixed(2)}em`:""}">${rMk("·",1)}${m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e)}</p>`;};
 const r2Sent=t=>r2Strip(t).split(/(?<=[임음함됨망봄짐])\.\s+/).map(x=>x.trim().replace(/\.$/,"")).filter(Boolean);
 const r2Bar=t=>`<table style="border-collapse:collapse;width:100%;margin:8pt 0 4pt"><tr><td style="${RS2.bar}">${t}</td><td style="${RS2.barLine}">&nbsp;</td></tr></table>`;
 const r2Fmt=v=>{if(v==null)return "-";const m=v/1000;return m<10?m.toFixed(1):Math.round(m).toLocaleString("en-US");};
@@ -1361,7 +1369,7 @@ function r2Overview(c,o){const h=HB2[c.id],ov=OVR[c.id];if(!h||!ov)return "";let
   return s;}
 function r2DebtBox(c,o){const x=TR[c.id],mac=c.fw==="MAC";let s="";
   const hdL=mac?`IMF Overall Risk of Sovereign Stress<sup>*</sup><br><span style="font-size:9.5pt;font-weight:normal">(IMF MAC-SRDSF<sup>*</sup>, ${esc(c.asof)})</span>`:`IMF/WB DSA<br><span style="font-size:9.5pt;font-weight:normal">(Debt Sustainability Analysis, ${esc(c.asof)})</span>`;
-  s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="background:${C2.blue};color:#fff;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-align:center;padding:5pt;width:66%">${hdL}</td><td style="font-family:${RF.mg};font-size:16pt;font-weight:bold;text-align:center;color:#c00000">${esc(c.rl)}</td></tr></table>`;
+  s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="background:${C2.blue};color:#fff;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-align:center;padding:5pt;width:66%">${hdL}</td><td style="font-family:${RF.mg};font-size:16pt;font-weight:bold;text-align:center;color:${RC[c.risk]||"#6b7780"}">${esc(c.rl)}</td></tr></table>`;
   if(mac)s+=`<p style="${RS2.fn}">* MAC-SRDSF: "Sovereign Risk and Debt Sustainability Framework for Market Access Countries"(시장접근국 대상 분석). LIC-DSF 채무위험등급과 직접 비교 불가</p>`;
   if(o.tr&&x){const n=Math.min(5,x.y.length),code={"실적":"a","전망":"p","추정":"e"};
     const cs=x.st.slice(0,n).map(v=>code[v]||"");
@@ -1372,20 +1380,20 @@ function r2DebtBox(c,o){const x=TR[c.id],mac=c.fw==="MAC";let s="";
   if(o.debt){const d=DS[c.id];let b="";
     const grp=(lab,arr)=>{const it=(arr||[]).filter(Boolean);if(!it.length)return "";
       const real=it.filter(x=>!/^※/.test(x[0])),nt=it.filter(x=>/^※/.test(x[0]));if(!real.length&&!nt.length)return "";
-      let g=real.length?`<p style="${RS2.par}">- <b>[${lab}]</b> ${rSB(esc(r2Strip(real[0][0])))}</p>`+real.slice(1).map(x=>r2Sub(r2Strip(x[0]))).join(""):"";
-      return g+nt.map(x=>`<p style="${RS2.note}">* ${esc(r2Strip(x[0]).replace(/^※\s*/,""))}</p>`).join("");};
+      let g=real.length?`<p style="${RS2.par}">${rMk("-",1.1)}<b>[${lab}]</b> ${rSB(esc(r2Strip(real[0][0])))}</p>`+real.slice(1).map(x=>r2Sub(r2Strip(x[0]))).join(""):"";
+      return g+nt.map(x=>`<p style="${RS2.note}">${rMk("*",1)}${rSB(esc(r2Strip(x[0]).replace(/^※\s*/,"")))}</p>`).join("");};
     if(d){b+=grp("공공채무",[...(d.pub.size||[]),...(d.pub.str||[])])+grp("대외채무(외채)",[...(d.ext.size||[]),...(d.ext.str||[])]);}
     else if(c.debt)b+=grp("채무 규모",c.debt);
     if(b)s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">채 무 현 황</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
-  if(o.pcl&&RST[c.id]){const b=rstItems(c,1).map(x=>`<p style="${RS2.par}">- ${esc(r2Strip(x[0]))}</p>`).join("");
+  if(o.pcl&&RST[c.id]){const b=rstItems(c,1).map(x=>`<p style="${RS2.par}">${rMk("-",1.1)}${esc(r2Strip(x[0]))}</p>`).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">채무재조정 경과</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   if(o.pcl&&PCL[c.id]){const it=pclItems(c);
-    const b=`<p style="${RS2.par}">- ${esc(it[0][0])}</p>`+it.slice(1).map(x=>r2Sub(x[0])).join("");
+    const b=`<p style="${RS2.par}">${rMk("-",1.1)}${esc(it[0][0])}</p>`+it.slice(1).map(x=>r2Sub(x[0])).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">파리클럽 채무조정</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   if(o.ap&&SUM[c.id]){const sm=SUM[c.id];
     const neg=r2Sent(sm.neg),pos=r2Sent(sm.pos);
-    let b=neg.map(t=>`<p style="${RS2.par}">- <b>[Risk]</b> ${rSB(esc(t))}</p>`).join("");
-    b+=pos.map(t=>`<p style="${RS2.par}">- <b>[Mitigant]</b> ${rSB(esc(t))}</p>`).join("");
+    let b=neg.map(t=>`<p style="${RS2.par}">${rMk("-",1.1)}<b>[Risk]</b> ${rSB(esc(t))}</p>`).join("");
+    b+=pos.map(t=>`<p style="${RS2.par}">${rMk("-",1.1)}<b>[Mitigant]</b> ${rSB(esc(t))}</p>`).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">종 합 의 견</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   const sl=(c.srcs||[]).map(x=>x[0]);if(o.pcl&&PCL[c.id])sl.push(`${PCL_SRC}(${PCL[c.id].upd} 갱신)`);
   s+=`<p style="${RS2.fn};margin-top:4pt">* 자료: ${esc(EN[c.id]||c.name)}, ${esc(sl.join("; "))}</p>`;
@@ -1475,7 +1483,7 @@ document.getElementById("countries").addEventListener("click",e=>{const b=e.targ
       const nm=a.querySelector(".c-head h3")?a.querySelector(".c-head h3").textContent:"";const rk=a.querySelector(".c-head .rk")?a.querySelector(".c-head .rk").textContent:"";
       const gv=a.querySelector(".c-head .g-val")?a.querySelector(".c-head .g-val").textContent:"";
       const fw=c?(c.fw==="MAC"?"MAC-SRDSF":"LIC-DSF"):"";
-      bar.innerHTML=`<span class="rk">${rk}</span><b>${nm}</b><span class="cg">${gv}</span><span class="fw2">${fw}</span><a href="#${a.id}">↑<span class="lg-only"> 국가</span> 처음</a><a href="#summary" style="margin-left:0">↑ 총괄</a>`;}
+      bar.innerHTML=`<span class="rk">${rk}</span><b>${nm}</b><span class="cg" style="color:var(--r-${c?c.risk:'na'})">${gv}</span><span class="fw2">${fw}</span><a href="#${a.id}">↑<span class="lg-only"> 국가</span> 처음</a><a href="#summary" style="margin-left:0">↑ 총괄</a>`;}
     bar.classList.add("on");}
   function req(){if(!tick){tick=true;requestAnimationFrame(upd);}}
   addEventListener("scroll",req,{passive:true});addEventListener("resize",req);req();
