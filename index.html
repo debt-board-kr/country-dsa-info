@@ -408,12 +408,26 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 #summary th+th,#summary td+td{border-left:1px solid rgba(127,127,127,.2)}
 #summary thead th+th{border-left:1px solid rgba(255,255,255,.35)}
 @media (max-width:640px){#summary td+td{border-left:none}}
+
+#summary thead th{vertical-align:middle!important}
+#summary .tbl-wrap{overflow-x:visible}
+#summary table{width:100%;table-layout:auto}
+#summary th,#summary td{padding-left:8px;padding-right:8px}
+#summary td:nth-child(8),#summary td:nth-child(7),#summary td:nth-child(6){white-space:normal;overflow-wrap:anywhere}
+#summary td:nth-child(8){font-size:12.5px;line-height:1.4}
+#summary td:nth-child(8) br{display:block}
+#summary thead th:nth-child(6){min-width:5em}
+#summary thead th:nth-child(5){min-width:0}
+#summary td .chip{white-space:normal}
+#summary td:nth-child(8) *,#summary td:nth-child(7) *{white-space:normal!important;overflow-wrap:anywhere}
+#summary td:nth-child(8){min-width:0;max-width:200px}
+#summary th,#summary td{padding-left:6px;padding-right:6px}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.6 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.7 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
