@@ -358,12 +358,26 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 .top-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border:1px solid var(--accent);border-radius:999px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}
 .top-link:hover,.top-link:focus-visible{background:var(--accent);color:#fff}
 @media print{.top-link{display:none}}
+
+/* ===== 표·본문 서식 (보고서 서식 연동) ===== */
+:root{--th-bg:#0070c0;--th-sub:#dfe6f7;--hl:#faf3db;--sub:#f2f2f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--th-sub:rgba(223,230,247,.18);--hl:rgba(250,243,219,.14);--sub:rgba(127,127,127,.15)}}
+:root[data-theme="dark"]{--th-sub:rgba(223,230,247,.18);--hl:rgba(250,243,219,.14);--sub:rgba(127,127,127,.15)}
+.ind thead th,.rtt thead th,#summary thead th,.cmp thead th{background:var(--th-bg);color:#fff!important;border-color:rgba(255,255,255,.5)}
+.ind thead tr.st th{background:var(--th-sub);color:var(--ink)}
+.ind tbody td:first-child,.rtt tbody td:first-child{background:var(--sub);font-weight:600}
+.ind.trend tbody tr:first-child td{background:var(--hl);font-weight:700}
+/* 문장 단위 줄바꿈·내어쓰기 */
+.hang{display:flex;align-items:baseline;gap:.4em}
+.hang>b{flex:none;white-space:nowrap;font-weight:700}
+.hang>span{flex:1;min-width:0}
+.blk li,.ds li,.ap-list li,.ap-imf-l li,.crit li,.ap-g li{word-break:keep-all;letter-spacing:-.012em;word-spacing:-.03em}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.0 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.1 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1014,13 +1028,15 @@ function rstBlock(c){const a=RST[c.id];if(!a)return "";
 function pclBlock(c){const p=PCL[c.id];if(!p)return "";const tot=p.sig+p.ong+p.na;
   return `<div class="blk wide"><h4>파리클럽(OCC) 채무조정 <span class="src">(${PCL_SRC}, ${esc(p.upd)} 갱신)</span></h4><ul>
   <li>${esc(p.fwk)}에 따라 공식채권단위원회(OCC)와 MoU 합의(${esc(p.mou)}), 현재 채권국별 양자협정 이행 단계</li>
-  <li>조정 방식: ${esc(p.trt)}</li>
+  <li>${hang("조정 방식: "+p.trt)}</li>
   <li>양자협정: 총 ${tot}개 채권국 중 ${p.sig}개국 서명, ${p.ong}개국 진행 중${p.na?`, ${p.na}개국 개정 불요`:""}(진행 중: ${esc(p.ongL)})</li>
   <li><b>한국: ${esc(p.kor)}</b></li>
   ${p.note?`<li>${esc(p.note)}</li>`:""}</ul>
   <p class="note" style="margin-top:4px"><a href="${p.url}" target="_blank" rel="noopener">파리클럽 MoU 이행표 원문</a></p></div>`;}
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const li=a=>a.map(([t,s])=>`<li>${esc(t)}${s?` <span class="src">(${esc(s)})</span>`:""}</li>`).join("");
+const SB=e=>e.replace(/([가-힣]\.)\s+(?=[가-힣A-Z0-9(\[<])/g,"$1<br>");
+const hang=t=>{const e=esc(t);const m=e.match(/^([^,:(（]{2,16}):\s?([\s\S]+)$/);return m?`<span class="hang"><b>${m[1]} :</b><span>${SB(m[2])}</span></span>`:SB(e);};
+const li=a=>a.map(([t,s])=>`<li>${hang(t)}${s?` <span class="src">(${esc(s)})</span>`:""}</li>`).join("");
 const chip=c=>`<span class="chip r-${c.risk}">${esc(c.rl)}</span>`;
 
 document.getElementById("nav").innerHTML=D.map(c=>`<li><a href="#${c.id}"><span class="n">${c.rank>=900?"–":c.rank}</span><span class="dot d-${c.risk}"></span>${esc(c.name)}</a></li>`).join("");
@@ -1109,7 +1125,7 @@ function dsaBlock(c){const x=DSA[c.id];if(!x)return "";const mac=c.fw==="MAC";le
   else{mods=`<div class="na"><b>MAC 모듈(Debt Fanchart·GFN): 해당 없음</b> — LIC-DSF 적용국으로 IMF가 SRDSF 모듈을 산출하지 않음(상단 '분석틀 비교' 참조). 대응 차트: ${esc(x.fig||"-")}</div>`;}
   return `<div class="blk wide dsa"><h4>IMF/WB 채무지속가능성 평가 결과</h4>${s}${mods}</div>`;}
 function dsBlock(c){const x=DS[c.id];if(!x)return c.debt?`<div class="blk wide"><h4>채무 규모 및 채권자 구성</h4><ul>${li(c.debt)}</ul></div>`:"";
-  const L=a=>a&&a.length?`<ul>${a.map(([t,s])=>`<li>${esc(t)}${s?`<br><span class="src">(${esc(s)})</span>`:""}</li>`).join("")}</ul>`:`<p class="note" style="margin:2px 0 0">보고서에 별도 분석 없음</p>`;
+  const L=a=>a&&a.length?`<ul>${a.map(([t,s])=>`<li>${hang(t)}${s?`<br><span class="src">(${esc(s)})</span>`:""}</li>`).join("")}</ul>`:`<p class="note" style="margin:2px 0 0">보고서에 별도 분석 없음</p>`;
   const col=(t,o)=>`<div class="ds-col"><h5>${t}</h5><p class="ds-sub">규모</p>${L(o.size)}<p class="ds-sub">구조</p>${L(o.str)}</div>`;
   return `<div class="blk wide ds"><h4>채무 규모 및 구조</h4><div class="ds-grid">${col("공공채무",x.pub)}${col("대외채무(외채)",x.ext)}</div></div>`;}
 function apSplit(t){/* 문단을 문장 단위 항목으로 나누고, 문장 끝 출처 괄호는 따로 분리 */
@@ -1117,9 +1133,9 @@ function apSplit(t){/* 문단을 문장 단위 항목으로 나누고, 문장 �
     x=x.replace(/\.$/,"");let src="";const m=x.match(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)$/);
     if(m&&/Report|DSA|Article IV|Table|국회 결의/.test(m[1])){src=m[1];x=x.slice(0,m.index).trim();}
     return [x,src];});}
-const apList=(t,cls)=>`<ul class="ap-list ${cls}">${apSplit(t).map(([x,s])=>`<li>${esc(x)}${s?`<span class="src">(${esc(s)})</span>`:""}</li>`).join("")}</ul>`;
+const apList=(t,cls)=>`<ul class="ap-list ${cls}">${apSplit(t).map(([x,s])=>`<li>${hang(x)}${s?`<span class="src">(${esc(s)})</span>`:""}</li>`).join("")}</ul>`;
 function apBlock(c){const x=DSA[c.id],s=SUM[c.id];if(!x&&!s)return "";
-  const imf=x&&x.ap?`<p class="ap-sub">IMF Staff Appraisal 요약 <span class="src">(${esc(x.ap.src)})</span></p><ul class="ap-imf-l">${x.ap.pts.map(([t,pg])=>`<li>${esc(t)}${pg?` <span class="src">(${pg})</span>`:""}</li>`).join("")}</ul>`:"";
+  const imf=x&&x.ap?`<p class="ap-sub">IMF Staff Appraisal 요약 <span class="src">(${esc(x.ap.src)})</span></p><ul class="ap-imf-l">${x.ap.pts.map(([t,pg])=>`<li>${hang(t)}${pg?` <span class="src">(${pg})</span>`:""}</li>`).join("")}</ul>`:"";
   const sm=s?`<div class="ap-res"><p class="ap-arrow">⇒ 외채 중심 평가</p><div class="ap-par"><div class="ap-g"><p class="ap-h"><b class="ap-pos">강점</b> 완화요인</p>${apList(s.pos,"pos")}</div><div class="ap-g"><p class="ap-h"><b class="ap-neg">약점</b> 위험요인</p>${apList(s.neg,"neg")}</div></div></div>`:"";
   return `<div class="blk wide ap"><h4>종합의견</h4>${imf}${sm}</div>`;}
 document.getElementById("faCnt").textContent=D.filter(c=>faCur(c)).length;
@@ -1153,32 +1169,35 @@ const RS={
   src:`font-family:${RF.mg};font-size:10pt;color:#555`,
   note:`margin:2pt 0 2pt 2.6em;font-family:${RF.mg};font-size:12pt;line-height:150%;color:#000`,
   tTitle:`margin:14pt 0 4pt;text-align:center;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-decoration:underline;color:#000`,
-  tbl:`border-collapse:collapse;width:100%;border-top:2px solid #000;border-bottom:2px solid #000`,
-  th:`background:#dfe6f7;font-family:${RF.mg};font-size:12pt;font-weight:bold;color:#000;text-align:center;padding:4pt 5pt;border-bottom:3px double #000;border-left:1px solid #000`,
-  td:`font-family:${RF.mg};font-size:11pt;color:#000;padding:4pt 5pt;border-top:1px solid #000;border-left:1px solid #000;text-align:center`,
+  tbl:`border-collapse:collapse;width:100%;border-top:1.5px solid #9ca1ad;border-bottom:1px solid #808080`,
+  th:`background:#0070c0;font-family:${RF.mg};font-size:12pt;font-weight:bold;color:#fff;text-align:center;padding:4pt 5pt;border-bottom:1px solid #0070c0;border-left:1px solid #fff`,
+  td:`font-family:${RF.mg};font-size:11pt;color:#000;padding:4pt 5pt;border-top:1px solid #b2b2b2;border-left:1px solid #b2b2b2;text-align:center`,
   fn:`margin:3pt 0 0;font-family:${RF.mg};font-size:10pt;line-height:140%;color:#000`};
-const rEmph=t=>{const e=esc(t);const m=e.match(/^([^,:(（]{2,28}):\s?/);return m?`<b>${m[1]}</b>: ${e.slice(m[0].length)}`:e;};
+const rSB=e=>e.replace(/([가-힣]\.)\s+(?=[가-힣A-Z0-9(\[<])/g,"$1<br>");
+const rlw=t=>{const m=String(t).match(/^([^,:(（]{2,16}):\s?/);if(!m)return 0;let w=0;for(const ch of m[1])w+=/[가-힣]/.test(ch)?1:/[A-Z0-9]/.test(ch)?.68:.55;return +(w*1.04+.75).toFixed(2);};
+const rEmph=t=>{const e=esc(t);const m=e.match(/^([^,:(（]{2,28}):\s?/);return m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e);};
+["dia","sq","ci"].forEach(k=>{RS[k]+=";letter-spacing:-.015em;word-break:keep-all";});
 const rSrc=s=>s?` <span style="${RS.src}">(${esc(s)})</span>`:"";
 const rSq=(h,item)=>`<p style="${RS.sq}">□ <span style="${RS.sqH}">(${esc(h)})</span> ${item?rEmph(item[0])+rSrc(item[1]):""}</p>`;
 const rSplit=([t,s])=>{if(!s){const m=t.match(/^(.*?)\s*\(((?:IMF|EDCF)[^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/);if(m)return [(m[1]+(m[3]?" "+m[3]:"")).trim(),m[2]];}return [t,s];};
-const rCi=x=>{const [t,s]=rSplit(x);return `<p style="${RS.ci}">○ ${rEmph(t)}${rSrc(s)}</p>`;};
-const rNote=t=>`<p style="${RS.note}">* ${esc(t).replace(/^※\s*/,"")}</p>`;
+const rCi=x=>{const [t,s]=rSplit(x);const w=rlw(t);return `<p style="${RS.ci}${w?`;padding-left:${(2.6+w).toFixed(2)}em;text-indent:-${(1.3+w).toFixed(2)}em`:""}">○ ${rEmph(t)}${rSrc(s)}</p>`;};
+const rNote=t=>`<p style="${RS.note}">* ${rSB(esc(t).replace(/^※\s*/,""))}</p>`;
 function rGroup(h,items){if(!items||!items.length)return "";
   const real=items.filter(x=>x[1]||!/^※/.test(x[0])),notes=items.filter(x=>!x[1]&&/^※/.test(x[0]));
   if(!real.length)return rSq(h,null)+notes.map(x=>rNote(x[0])).join("");
   return rSq(h,real[0])+real.slice(1).map(rCi).join("")+notes.map(x=>rNote(x[0])).join("");}
-function rTable(title,head,sub,rows,fns){
+function rTable(title,head,sub,rows,fns,unit,hl){
   const th=(v,i)=>`<td style="${RS.th}${i===0?";border-left:none":""}">${v}</td>`;
-  const td=(v,i)=>`<td style="${RS.td}${i===0?";border-left:none;text-align:left":""}">${v}</td>`;
-  const subRow=sub?`<tr>${sub.map((v,i)=>`<td style="${RS.td};background:#eef2fb;font-size:10pt;border-top:none${i===0?";border-left:none":""}">${v}</td>`).join("")}</tr>`:"";
+  const td=(v,i,ri)=>`<td style="${RS.td}${i===0?";border-left:none;text-align:left;background:#f2f2f2;font-weight:bold":""}${hl&&ri===0?";background:#faf3db;font-weight:bold":""}">${v}</td>`;
+  const subRow=sub?`<tr>${sub.map((v,i)=>`<td style="${RS.td};background:#dfe6f7;font-size:10pt;border-top:none${i===0?";border-left:none":""}">${v}</td>`).join("")}</tr>`:"";
   const hd=sub?head.map(th).join("").replace(/border-bottom:3px double #000/g,"border-bottom:1px solid #000"):head.map(th).join("");
-  const sub2=sub?subRow.replace(/border-top:none/g,"border-top:none;border-bottom:3px double #000"):"";
-  return `<p style="${RS.tTitle}">${title}</p><table style="${RS.tbl}"><tr>${hd}</tr>${sub2}${rows.map(r=>`<tr>${r.map(td).join("")}</tr>`).join("")}</table>${fns.map(f=>`<p style="${RS.fn}">* ${f}</p>`).join("")}`;}
+  const sub2=sub?subRow.replace(/border-top:none/g,"border-top:none;border-bottom:1px solid #808080"):"";
+  return `<p style="${RS.tTitle}">${title}</p>${unit?`<p style="margin:0 0 2pt;text-align:right;font-family:${RF.mg};font-size:10pt;color:#000">(${unit})</p>`:""}<table style="${RS.tbl}"><tr>${hd}</tr>${sub2}${rows.map((r,ri)=>`<tr>${r.map((v,i)=>td(v,i,ri)).join("")}</tr>`).join("")}</table>${fns.map(f=>`<p style="${RS.fn}">* ${f}</p>`).join("")}`;}
 function rTr(c){const x=TR[c.id];if(!x)return "";
   const fmt=(l,v)=>v==null?"n/a":(l.includes("억불")&&v>=100?Math.round(v).toLocaleString("en-US"):v.toFixed(1));
   const ttl=x.rows.some(r=>r[0].includes("원리금"))?"상환능력 지표 추이":"채무 및 대외지급능력 지표 추이";
   const fns=[`출처: ${esc(x.src)}`,"단위: %(별도 표기 제외), '-'는 보고서 미수록",...(x.notes||[]).map(n=>esc(n).replace(/^※\s*/,""))];
-  return rTable(`${ttl}`,["구분",...x.y.map(esc)],["",...x.st.map(esc)],x.rows.map(([l,v])=>[esc(l),...v.map(e=>fmt(l,e))]),fns);}
+  return rTable(`${ttl}`,["구분",...x.y.map(esc)],["",...x.st.map(esc)],x.rows.map(([l,v])=>[esc(l),...v.map(e=>fmt(l,e))]),fns,"단위: %, 별도 표기 제외",true);}
 function rEcon(c){const x=ECON[c.id];if(!x)return "";const it=ECON_INT[c.id];
   const rowsOf=k=>{if(it){const f=it.find(r=>r[0]===INT_MAP[k]);return f?f[1].slice(1).map(v=>[v]):[["-"],["-"],["-"],["-"]];}return x.rows[k];};
   const rows=ECON_ROWS.map(([k,l])=>[esc(l),...rowsOf(k).map(v=>esc(v[0]))]);
@@ -1189,7 +1208,7 @@ function rCountry(c,o,suffix,today){
   let n=0;const fwN=c.fw==="MAC"?"MAC-SRDSF":"LIC-DSF";
   const info=c.info.filter(x=>x[1]);const infoN=c.info.filter(x=>!x[1]);
   const boldRisk=t=>esc(t).replace(/(In debt distress|Unsustainable|Moderate|High|Low)/,"<b>$1</b>");
-  let dia=info.map(([t,s])=>`<p style="${RS.dia}">◇ ${boldRisk(t)}${rSrc(s)}</p>`).join("");
+  let dia=info.map(([t,s])=>`<p style="${RS.dia}">◇ ${rSB(boldRisk(t))}${rSrc(s)}</p>`).join("");
   dia+=`<p style="${RS.dia}">◇ EDCF 승인 <b>${esc(c.edcf)}</b>${c.rank>=900?"":`, 전체 지원국 중 ${c.rank}위`}${rSrc("EDCF 국가별 지원실적, '25.12월말 기준")}</p>`;
   if(o.rt){const k=KEXIM[c.id],oe=OECD[c.id];const p=[];if(k)p.push(`수출입은행 ${k}`);if(oe)p.push(`OECD ${oe[0]}`);
     if(p.length)dia+=`<p style="${RS.dia}">◇ 신용등급: ${esc(p.join(", "))}${rSrc([k?KEXIM_SRC:"",oe?"OECD Country Risk Classifications, '26.10월":""].filter(Boolean).join("; "))}</p>`;}
@@ -1209,7 +1228,7 @@ function rCountry(c,o,suffix,today){
   if(o.risk&&c.risks)s3+=rGroup("주요 리스크",c.risks);
   if(o.hz&&c.fw==="MAC"&&d){const it=[...(d.hz||[])];if(d.fan)it.push([d.fan,""]);if(d.gfn)it.push([d.gfn,""]);
     if(it.length)s3+=rSq("시계별 위험평가",it[0])+it.slice(1).map(rCi).join("");}
-  if(o.ap&&(SUM[c.id]||(d&&d.ap))){s3+=rSq("종합의견",null);if(d&&d.ap)s3+=d.ap.pts.map(([t,pg])=>rCi([t,pg?`${d.ap.src}, ${pg}`:d.ap.src])).join("");if(SUM[c.id])s3+=`<p style="${RS.ci}">⇒ <b>[Mitigant]</b> ${esc(SUM[c.id].pos)}</p><p style="${RS.ci};padding-left:3.9em">&nbsp;&nbsp;<b>[Risk]</b> ${esc(SUM[c.id].neg)}</p>`;}
+  if(o.ap&&(SUM[c.id]||(d&&d.ap))){s3+=rSq("종합의견",null);if(d&&d.ap)s3+=d.ap.pts.map(([t,pg])=>rCi([t,pg?`${d.ap.src}, ${pg}`:d.ap.src])).join("");if(SUM[c.id])s3+=`<p style="${RS.ci}">⇒ <b>[Mitigant]</b> ${rSB(esc(SUM[c.id].pos))}</p><p style="${RS.ci};padding-left:3.9em">&nbsp;&nbsp;<b>[Risk]</b> ${rSB(esc(SUM[c.id].neg))}</p>`;}
   if(s3)h+=rSec(++n,"리스크 및 IMF 평가")+s3;
   return h+`</div>`;}
 const HB2={"bangladesh":{"idx":[34,207,123,163,151,180,130,193],"eth":"벵골인(99%)","lang":"벵골어(공용어)","rel":"이슬람교(91%)","ind":"1971. 12. 16.(파키스탄)","parl":"단원제(350석)","cur":"Taka(BDT)","imp":"정제유, 면직물, 천연가스, 면","res":"천연가스, 임산자원, 석탄","fx":["Tk","124.1"],"ex":[2356959,1625988,1300587],"exi":"석유제품, 합성수지, 철강판","im":[677273,648872,682903],"imi":"의류, 신변잡화, 운동 레저용품","nc":[11,12,13,387],"inv":[38742,17523,36158,544137]},"vietnam":{"idx":[32,207,39,163,91,180,94,193],"eth":"베트남인(85%)","lang":"베트남어(공용어), 영어, 프랑스어, 중국어, 크메르어","rel":"가톨릭(6%), 불교(6%), 무교 비율이 높으나 불교 문화","ind":"1945. 9. 2.(프랑스)","parl":"단원제(500석)","cur":"Dong(VND)","imp":"집적 회로, 방송장비, 직물, 플라스틱","res":"안티모니, 인산염, 석탄, 망간, 희토류, 보크사이트, 크롬산염, 석유 및 가스, 임산자원, 수력자원","fx":["₫","26,020.6"],"ex":[60963680,53479535,58322969],"exi":"반도체, 평판 디스플레이 및 센서, 석유제품","im":[26724717,25941782,28443530],"imi":"무선통신기기, 의류, 반도체","nc":[303,375,330,9149],"inv":[2853280,2711227,2762796,40465423]},"philippines":{"idx":[33,207,105,163,119,180,119,193],"eth":"타갈로그족(26%), 비사야족(14%), 일로카노족(8%)","lang":"타갈로그어, 영어","rel":"가톨릭(79%), 이슬람교(6%)","ind":"1946. 7. 4.(미국)","parl":"양원제(상원 24석, 하원 317석)","cur":"Philippine Peso(PHP)","imp":"집적 회로, 정제유, 자동차, 원유","res":"임산자원, 석유, 니켈, 코발트, 은, 금, 소금, 구리","fx":["P","57.4"],"ex":[12306078,9008624,10246721],"exi":"석유제품, 반도체, 무선통신기기","im":[5177612,4645089,4431022],"imi":"산업용 전기기기, 반도체, 곡실류","nc":[42,47,45,1970],"inv":[88344,101737,179168,5244074]},"cambodia":{"idx":[97,207,87,163,158,180,151,193],"eth":"크메르족(95%)","lang":"크메르어(공용어)","rel":"불교(97%), 이슬람교(2%)","ind":"1953. 11. 9.(프랑스)","parl":"양원제(상원 62석, 하원 125석)","cur":"Riel(KHR)","imp":"정제유, 직물, 금, 플라스틱 제품","res":"석유, 가스, 임산자원, 원석, 철광석, 망간, 인산염","fx":["CR","4,007.8"],"ex":[641675,575088,656890],"exi":"자동차, 비누·치약 및 화장품, 기호식품","im":[408879,477216,506038],"imi":"의류, 산업용 전기기기, 신변잡화","nc":[13,28,17,1037],"inv":[309206,254179,291014,5559875]},"morocco":{"idx":[59,207,85,163,103,180,120,193],"eth":"아랍인-베르베르인(99%)","lang":"아랍어(공용어), 베르베르어(공용어), 프랑스어","rel":"이슬람교(99%, 대부분 수니파)","ind":"1956. 3. 2.(프랑스)","parl":"양원제(상원 120석, 하원 395석)","cur":"Dirham(MAD)","imp":"정제유, 자동차, 차량 부품, 천연가스","res":"인산염, 철광석, 망간, 납, 아연, 어족자원, 소금","fx":["Dh","9.3"],"ex":[357974,392260,365793],"exi":"자동차, 철강판, 인조장섬유직물","im":[260209,177800,190676],"imi":"의류, 기타비금속광물, 반도체","nc":[1,1,2,46],"inv":[2076,4290,639,194671]},"tanzania":{"idx":[81,207,73,163,86,180,165,193],"eth":"아프리카인(99%; 반투족 95%)","lang":"스와힐리어(공용어), 영어(공용어), 아랍어","rel":"기독교(63%), 이슬람교(34%)","ind":"1961. 12. 9.(영국 신탁통치)","parl":"단원제(393석)","cur":"Tanzanian Shilling(TZS)","imp":"정제유, 플라스틱, 의류, 비료","res":"수력자원, 주석, 인산염, 철광석, 석탄, 다이아몬드, 보석 원석, 금, 천연가스, 니켈","fx":["TSh","2,554.7"],"ex":[321157,308448,407169],"exi":"철도차량 및 부품, 정밀화학원료, 자동차","im":[76320,68305,43477],"imi":"기호식품, 동제품, 곡실류","nc":[1,3,4,54],"inv":[1701,2747,10674,28104]},"indonesia":{"idx":[16,207,49,163,101,180,113,193],"eth":"자바족(40%), 순다족(16%)","lang":"인도네시아어(공용어), 영어","rel":"이슬람교(87%), 개신교(8%), 가톨릭(3%)","ind":"1945. 8. 17.(네덜란드)","parl":"양원 합의체 성격(상원 152석, 하원 580석)","cur":"Rupiah(IDR)","imp":"정제유, 원유, 플라스틱, 차량 부품","res":"석유, 주석, 천연가스, 니켈, 임산자원, 보크사이트, 구리, 석탄, 금, 은","fx":["Rp","16,392.9"],"ex":[10215899,9140239,7948251],"exi":"석유제품, 철강판, 합성수지","im":[15734850,12145901,12564324],"imi":"석탄, 천연가스, 동광","nc":[79,97,112,2810],"inv":[1477207,2279686,1216347,20981491]},"egypt":{"idx":[41,207,107,163,130,180,100,193],"eth":"이집트인(100%)","lang":"아랍어(공용어), 영어","rel":"이슬람교(90%, 대부분 수니파), 기독교(10%)","ind":"1922. 2. 28.(영국)","parl":"양원제(상원 300석, 하원 596석)","cur":"Egyptian Pound(EGP)","imp":"정제유, 밀, 플라스틱, 천연가스","res":"석유, 천연가스, 철광석, 인산염, 망간, 석회암, 석고, 활석, 석면, 납, 희토류, 아연","fx":["E£","48.5"],"ex":[1468077,1334901,1366405],"exi":"자동차, 합성수지, 반도체","im":[1691309,630378,201602],"imi":"석유제품, 천연가스, 식물성물질","nc":[4,6,2,80],"inv":[32210,24912,30302,549919]},"uzbekistan":{"idx":[66,207,67,163,126,180,107,193],"eth":"우즈베크인(84%)","lang":"우즈베크어(공용어), 러시아어","rel":"이슬람교(88%, 대부분 수니파), 정교회(9%)","ind":"1991. 9. 1.(소비에트 연방)","parl":"양원제(상원 100석, 하원 150석)","cur":"Uzbekistani Som(UZS)","imp":"자동차, 차량 부품, 포장 의약품, 정제유","res":"천연가스, 석유, 석탄, 금, 우라늄, 은, 구리, 납, 아연, 텅스텐, 몰리브덴","fx":["UZS","12,850.0"],"ex":[2183539,2369872,1719862],"exi":"자동차부품, 자동차, 원동기 및 펌프","im":[27932,90299,15621],"imi":"제지원료, 기호식품, 의류","nc":[16,28,28,547],"inv":[22689,23553,23339,942002]},"ethiopia":{"idx":[61,207,138,163,100,180,180,193],"eth":"오로모족(36%), 암하라족(24%), 소말리족(7%), 티그라이족(6%)","lang":"암하라어, 오로모어, 티그레이, 소말리어, 아파르어","rel":"에티오피아 정교(44%), 이슬람교(31%), 개신교(23%)","ind":"-","parl":"양원제(상원 153석, 하원 547석)","cur":"Birr(ETB)","imp":"정제유, 비료, 플라스틱, 비정제 원당","res":"금, 백금, 구리, 탄산칼륨, 천연가스, 수력자원","fx":["Br","138.0"],"ex":[62988,80274,147734],"exi":"전력용기기, 건설광산기계, 농약 및 의약품","im":[127436,119120,125902],"imi":"기호식품, 의류, 산식물","nc":[0,2,2,31],"inv":[3879,9054,4140,73699]},"myanmar":{"idx":[84,207,153,163,169,180,150,193],"eth":"버마족(68%), 샨족(9%), 카렌족(7%), 라카인족(4%)","lang":"미얀마어(공용어)","rel":"불교(88%), 기독교(6%)","ind":"1948. 1. 4.(영국)","parl":"양원제(쿠데타 군사정권으로 해산)","cur":"Kyat(MMK)","imp":"정제유, 합성섬유, 비료, 원유","res":"석유, 임산자원, 주석, 안티모니, 아연, 구리, 텅스텐, 납, 석탄, 대리석, 천연가스","fx":["K","3,616.0"],"ex":[384321,697716,325210],"exi":"비누·치약 및 화장품, 자동차, 의류","im":[629081,542054,560150],"imi":"의류, 신변잡화, 농산가공품","nc":[3,3,1,496],"inv":[345956,227816,169471,5594740]},"srilanka":{"idx":[70,207,97,163,124,180,91,193],"eth":"싱할리족(75%), 스리랑카 타밀족(11%), 스리랑카 무어족(9%)","lang":"싱할리어(공용어), 타밀어(공용어), 영어","rel":"불교(70%), 힌두교(13%), 이슬람교(10%), 가톨릭(6%)","ind":"1948. 2. 4.(영국)","parl":"단원제(225석)","cur":"Sri Lankan Rupee(LKR)","imp":"정제유, 직물, 원유, 포장 의약품","res":"석회암, 흑연, 광물질 모래, 보석류, 인산염, 점토, 수력자원","fx":["SLRs","299.2"],"ex":[190613,210666,186398],"exi":"합성고무, 편직물, 철강판","im":[144816,118488,126110],"imi":"의류, 석유제품, 기타비금속광물","nc":[0,2,1,196],"inv":[518,651,1615,192671]},"pakistan":{"idx":[43,207,144,163,139,180,168,193],"eth":"펀자브인(45%), 파슈툰족(15%), 신디족(14%)","lang":"우르드어(공용어), 영어(공용어), 펀잡어","rel":"이슬람교(97%; 수니파 85~90%, 시아파 10~15%)","ind":"1947. 8. 14.(영국)","parl":"양원제(상원 96석, 하원 336석)","cur":"Pakistan Rupee(PKR)","imp":"천연가스, 정제유, 원유, 팜유","res":"천연가스, 석유, 석탄, 철광석, 구리, 소금, 석회암","fx":["PRs","281.5"],"ex":[1199470,918504,983875],"exi":"자동차, 석유제품, 합성수지","im":[487122,257411,297662],"imi":"석유제품, 의류, 기호식품","nc":[1,0,1,70],"inv":[8854,2191,6171,349606]},"mongolia":{"idx":[120,207,37,163,117,180,104,193],"eth":"할하족(84%)","lang":"몽골어(공용어)","rel":"불교(52%), 이슬람교(3%), 샤머니즘(3%), 기독교(1%)","ind":"1921. 7. 11.(중국)","parl":"단원제(126석)","cur":"Togrog(MNT)","imp":"자동차, 트럭, 트레일러, 건설 차량","res":"석유, 석탄, 구리, 몰리브덴, 텅스텐, 인산염, 주석, 니켈, 아연, 형석, 금, 은, 철","fx":["₮","3,565.0"],"ex":[426344,476439,581837],"exi":"기호식품, 자동차, 비누·치약 및 화장품","im":[38240,62790,35371],"imi":"기타금속광물, 의류, 기타농산물","nc":[14,27,37,800],"inv":[18982,81269,28668,643587]},"laos":{"idx":[137,207,47,163,116,180,147,193],"eth":"라오족(53%), 크모족(11%), 몽족(9%)","lang":"라오스어(공용어), 프랑스어, 영어","rel":"불교(65%), 기독교(2%)","ind":"1949. 7. 19.(프랑스)","parl":"단원제(164석)","cur":"Kip(LAK)","imp":"정제유, 자동차, 비정제 원당, 플라스틱 제품","res":"임산자원, 수력자원, 석고, 주석, 금, 원석","fx":["K","20,522.8"],"ex":[64325,101193,105284],"exi":"자동차, 건설광산기계, 농산가공품","im":[85237,92891,95418],"imi":"목재류, 농약 및 의약품, 계측제어분석기","nc":[9,9,6,187],"inv":[73156,34340,14373,724834]},"ghana":{"idx":[78,207,61,163,81,180,143,193],"eth":"아칸족(46%), 몰다그바니족(19%), 에웨족(13%), 가아단베족(7%), 구르마족(6%)","lang":"영어(공용어), 아샨테어, 에웨어 등 부족어","rel":"기독교(71%; 오순절파 32%, 개신교 17%, 가톨릭 10%), 이슬람교(20%)","ind":"1957. 3. 6.(영국)","parl":"단원제(276석)","cur":"Cedi(GHS)","imp":"정제유, 자동차, 플라스틱, 플라스틱 제품","res":"금, 임산자원, 산업용 다이아몬드, 보크사이트, 망간, 어족자원, 고무, 수력자원, 석유, 은, 석회암","fx":["GH¢","12.9"],"ex":[209453,180896,189083],"exi":"합성수지, 자동차, 어류","im":[37497,29171,55480],"imi":"산식물, 식물성 재료, 동제품","nc":[1,1,0,55],"inv":[538,497,124,140268]},"kenya":{"idx":[64,207,127,163,123,180,144,193],"eth":"키쿠유족(17%), 루히야족(14%), 칼렌진족(13%)","lang":"영어(공용어), 스와힐리어(공용어)","rel":"기독교(86%; 개신교 33%, 가톨릭 21%, 복음주의 20%), 이슬람교(11%)","ind":"1963. 12. 12.(영국)","parl":"양원제(상원 68석, 하원 350석)","cur":"Kenyan Shilling(KES)","imp":"정제유, 팜유, 밀, 플라스틱","res":"석회암, 소다회, 소금, 보석 원석, 형석, 아연, 규조암, 석고, 야생동물, 수력자원","fx":["KSh","129.3"],"ex":[456604,269981,173142],"exi":"철강판, 합성수지, 기타석유화학제품","im":[75736,53434,39906],"imi":"기호식품, 동제품, 기타금속광물","nc":[0,3,2,42],"inv":[0,137,845,13242]},"rwanda":{"idx":[142,207,91,163,45,180,159,193],"eth":"후투족, 투치족, 트와족","lang":"킨야르완다어(공용어), 프랑스어(공용어), 영어(공용어), 스와힐리어(공용어)","rel":"기독교(96%), 이슬람교(2%)","ind":"1962. 7. 1.(벨기에 신탁통치)","parl":"양원제(상원 26석, 하원 80석)","cur":"Rwandan Franc(RWF)","imp":"정제유, 금, 팜유, 쌀","res":"금, 주석원광, 철망간 중석, 메탄, 수력자원","fx":["Rwfr","1,431.0"],"ex":[16296,14292,85433],"exi":"석유제품, 자동차, 농약 및 의약품","im":[2636,1688,1849],"imi":"기호식품, 기타금속광물, 반도체","nc":[0,1,0,17],"inv":[175,33,258,100291]},"nicaragua":{"idx":[129,207,111,163,172,180,123,193],"eth":"메스티조(69%), 백인(17%), 흑인(9%)","lang":"스페인어(공용어)","rel":"가톨릭(45%), 개신교(39%)","ind":"1821. 9. 15.(스페인)","parl":"단원제(91석)","cur":"Córdoba(NIO)","imp":"의류, 정제유, 원유, 플라스틱 제품","res":"금, 은, 구리, 텅스텐, 납, 아연, 임산자원, 어족자원","fx":["C$","36.6"],"ex":[79148,83556,87159],"exi":"자동차, 편직물, 섬유 및 화학기계","im":[78539,48472,56183],"imi":"기호식품, 동제품, 의류","nc":[1,1,3,42],"inv":[3120,10210,7513,111683]},"bolivia":{"idx":[94,207,83,163,133,180,108,193],"eth":"메스티조(68%), 원주민(20%), 백인(5%)","lang":"스페인어(공용어), 케추아어(공용어), 아이마라어(공용어), 과라니어(공용어)","rel":"가톨릭(65%), 개신교(20%)","ind":"1825. 8. 6.(스페인)","parl":"양원제(상원 36석, 하원 130석)","cur":"Boliviano(BOB)","imp":"정제유, 자동차, 살충제, 트럭","res":"리튬, 주석, 천연가스, 석유, 아연, 텅스텐, 안티모니, 은, 철, 납, 금, 임산자원, 수력자원","fx":["Bs","6.9"],"ex":[45682,34797,29152],"exi":"자동차, 기호식품, 농약 및 의약품","im":[624929,472477,592281],"imi":"아연광, 기타금속광물, 금은 및 백금","nc":[1,1,0,28],"inv":[22,500,200,227062]},"mozambique":{"idx":[122,207,121,163,148,180,182,193],"eth":"아프리카인(99%)","lang":"포르투갈어(공용어), 에마쿠와어","rel":"가톨릭(27%), 이슬람교(19%), 시온주의 기독교(16%), 오순절파/복음주의(15%)","ind":"1975. 6. 25.(포르투갈)","parl":"단원제(250석)","cur":"Metical(MZN)","imp":"정제유, 크롬 광석, 철 합금, 철광석","res":"석탄, 티타늄, 천연가스, 수력자원, 탄탈럼, 흑연","fx":["MT","63.9"],"ex":[127765,94364,77908],"exi":"기타석유화학제품, 합성수지, 신변잡화","im":[566824,763873,733142],"imi":"석탄, 천연가스, 원유","nc":[0,0,0,11],"inv":[0,0,0,43306]},"ecuador":{"idx":[63,207,129,163,122,180,88,193],"eth":"메스티조(78%), 몬투비오(7%), 원주민(7%), 백인(2%)","lang":"스페인어(공용어)","rel":"가톨릭(69%), 개신교(19%)","ind":"1822. 5. 24.(스페인)","parl":"단원제(137석)","cur":"US Dollar(USD)","imp":"정제유, 콜타르유, 자동차, 포장 의약품","res":"석유, 어족자원, 임산자원, 수력자원","fx":["US$","1.0"],"ex":[770722,768652,516563],"exi":"석유제품, 원동기 및 펌프, 자동차부품","im":[210303,196087,284962],"imi":"원유, 곡실류, 갑각류","nc":[2,2,0,46],"inv":[1098,160,10,57287]},"angola":{"idx":[80,207,76,163,121,180,148,193],"eth":"오빔분두족(37%), 킴분두족(25%), 바콩고족(13%)","lang":"포르투갈어(공용어), 움분두어","rel":"가톨릭(41%), 개신교(38%)","ind":"1975. 11. 11.(포르투갈)","parl":"단원제(220석)","cur":"Kwanza(AOA)","imp":"정제유, 밀, 선박, 자동차","res":"석유, 다이아몬드, 철광석, 인산염, 구리, 장석, 금, 보크사이트, 우라늄","fx":["Kz","912.0"],"ex":[118524,474761,709557],"exi":"석유제품, 건전지 및 축전기, 전력용기기","im":[678,11,64],"imi":"기타비금속광물, 원동기 및 펌프, 갑각류","nc":[0,0,0,17],"inv":[0,0,0,87540]},"colombia":{"idx":[38,207,140,163,92,180,83,193],"eth":"메스티조 및 백인(88%), 아프리카계 콜롬비아인(7%)","lang":"스페인어(공용어)","rel":"가톨릭(64%), 개신교(17%)","ind":"1810. 7. 20.(스페인)","parl":"양원제(상원 108석, 하원 188석)","cur":"Colombian Peso(COP)","imp":"정제유, 자동차, 방송장비, 항공기","res":"석유, 천연가스, 석탄, 철광석, 니켈, 금, 구리, 에메랄드, 수력자원","fx":["COL$","4,073.4"],"ex":[939761,773878,937502],"exi":"자동차, 합성수지, 기타석유화학제품","im":[814756,1068108,1470436],"imi":"석탄, 기호식품, 동제품","nc":[0,1,3,69],"inv":[1314,10930,1168,352182]},"india":{"idx":[5,207,115,163,97,180,131,193],"eth":"인도 아리안족(72%), 드라비다족(25%)","lang":"힌디어(공용어), 영어(부공용어), 벵골어, 마라티어","rel":"힌두교(80%), 이슬람교(14%)","ind":"1947. 8. 15.(영국)","parl":"양원제(상원 245석, 하원 545석)","cur":"Rupee(INR)","imp":"원유, 금, 석탄, 천연가스","res":"석탄, 안티모니, 철광석, 납, 망간, 운모, 보크사이트, 희토류, 티타늄광석, 크롬광, 천연가스, 다이아몬드, 석유, 석회암","fx":["Rs","87.0"],"ex":[18870071,17949602,18696052],"exi":"반도체, 철강판, 합성수지","im":[8897104,6728362,6431322],"imi":"석유제품, 농약 및 의약품, 알루미늄","nc":[60,75,112,1687],"inv":[371248,721501,940017,10010646]},"senegal":{"idx":[109,207,69,163,72,180,169,193],"eth":"월로프족(40%), 풀라르족(28%), 세레르족(16%)","lang":"프랑스어(공용어), 월로프어, 토착어","rel":"이슬람교(97%, 대부분 수니파), 기독교(3%)","ind":"1960. 4. 4.(프랑스)","parl":"단원제(165석)","cur":"West African CFA Franc(XOF)","imp":"정제유, 원유, 쌀, 의류","res":"어족자원, 인산염, 철광석","fx":["CFAfr","580.9"],"ex":[89764,111741,163003],"exi":"자동차, 전력용기기, 원동기 및 펌프","im":[51501,44462,39635],"imi":"어류, 동제품, 알루미늄","nc":[1,0,1,22],"inv":[946,568,384,24331]},"elsalvador":{"idx":[105,207,104,163,131,180,132,193],"eth":"메스티조(86%), 백인(13%)","lang":"스페인어(공용어)","rel":"가톨릭(44%), 개신교(40%)","ind":"1821. 9. 15.(스페인)","parl":"단원제(60석)","cur":"US Dollar(USD)","imp":"정제유, 천연가스, 의류, 포장 의약품","res":"수력자원, 지열, 석유","fx":["US$","1.0"],"ex":[208119,198422,224248],"exi":"철강판, 자동차, 플라스틱 제품","im":[69242,61084,60484],"imi":"기호식품, 수동부품, 기타중전기기","nc":[0,2,1,21],"inv":[0,27,7519,54404]},"jordan":{"idx":[90,207,72,163,60,180,101,193],"eth":"요르단인(69%), 시리아인(13%), 팔레스타인인(7%), 이집트인(7%)","lang":"아랍어(공용어), 영어","rel":"이슬람교(97%, 대부분 수니파)","ind":"1946. 5. 25.(영국)","parl":"양원제(상원 69석, 하원 138석)","cur":"Jordanian Dinar(JOD)","imp":"자동차, 정제유, 금, 원유","res":"인산염, 탄산칼륨, 셰일오일","fx":["JD","0.7"],"ex":[821769,758796,546846],"exi":"자동차, 기타석유화학제품, 농약 및 의약품","im":[146173,62652,77930],"imi":"동제품, 기타석유화학제품, 알루미늄","nc":[0,0,0,24],"inv":[0,0,0,128435]},"dominican":{"idx":[65,207,79,163,104,180,89,193],"eth":"혼혈(70%), 흑인(16%), 백인(14%)","lang":"스페인어(공용어)","rel":"복음주의(50%), 가톨릭(30%)","ind":"1844. 2. 27.(아이티)","parl":"양원제(상원 32석, 하원 190석)","cur":"Dominican Peso(DOP)","imp":"정제유, 자동차, 천연가스, 플라스틱 제품","res":"니켈, 보크사이트, 금, 은 경작지","fx":["RD$","61.9"],"ex":[347496,327266,325079],"exi":"자동차, 기타중전기기, 건설광산기계","im":[101414,148685,97707],"imi":"전자응용기기, 동제품, 알루미늄","nc":[0,0,0,15],"inv":[500,0,0,208876]},"uganda":{"idx":[88,207,113,163,145,180,158,193],"eth":"바간다족(17%), 바냐콜레족(10%), 바소가족(9%), 바키가족(7%), 이테소족(7%)","lang":"영어(공용어), 간다어 또는 루간다어","rel":"개신교(45%), 가톨릭(39%), 이슬람교(14%)","ind":"1962. 10. 9.(영국)","parl":"단원제(529석)","cur":"Ugandan Shilling(UGX)","imp":"정제유, 금, 플라스틱, 포장 의약품","res":"구리, 코발트, 수력자원, 석회암, 금","fx":["USh","3,594.2"],"ex":[27114,19819,36634],"exi":"농약 및 의약품, 공기조절기 및 냉난방기, 전자응용기기","im":[13398,10015,14970],"imi":"기호식품, 정밀화학원료, 수목종자류","nc":[0,1,1,18],"inv":[30,121,39,10975]},"paraguay":{"idx":[98,207,74,163,150,180,99,193],"eth":"메스티조(95%)","lang":"스페인어(공용어), 과라니어(공용어)","rel":"가톨릭(80%), 개신교(7%)","ind":"1811. 5. 14.(스페인)","parl":"양원제(상원 45석, 하원 80석)","cur":"Guarani(PYG)","imp":"방송장비, 정제유, 비료, 자동차","res":"수력자원, 임산자원, 철광석, 망간, 석회암","fx":["Gs","7,621.0"],"ex":[120463,108756,124937],"exi":"자동차, 자동차부품, 운동 레저용품","im":[78291,134706,85377],"imi":"식물성물질, 동제품, 축산가공품","nc":[1,1,1,21],"inv":[13365,628,535,46650]},"ukraine":{"idx":[56,207,162,163,106,180,87,193],"eth":"우크라이나인(78%), 러시아인(17%)","lang":"우크라이나어(공용어), 러시아어","rel":"우크라이나 정교회(67%), 우크라이나 그리스 가톨릭(8~10%)","ind":"1991. 8. 24.(소비에트 연방)","parl":"단원제(450석)","cur":"Hryvnya(UAH)","imp":"정제유, 자동차, 천연가스, 포장 의약품","res":"철광석, 석탄, 망간, 천연가스, 석유, 소금, 유황, 흑연, 티타늄, 마그네슘, 고령토, 니켈, 수은, 임산자원","fx":["HRN","41.6"],"ex":[216928,374510,374211],"exi":"자동차, 비누·치약 및 화장품, 의료용기기","im":[704848,649468,492385],"imi":"식물성물질, 곡실류, 난방 및 전열기기","nc":[0,1,2,57],"inv":[498,8686,1404,322685]},"cotedivoire":{"idx":[75,207,94,163,70,180,157,193],"eth":"아칸족(38%), 구르족(22%), 북(北) 만데족(22%), 크루족(9%), 남(南) 만데족(9%)","lang":"프랑스어(공용어), 디울라어 등 60개 토착어","rel":"이슬람교(43%), 가톨릭(17%), 복음주의(12%)","ind":"1960. 8. 7.(프랑스)","parl":"양원제(상원 99석, 하원 255석)","cur":"West African CFA Franc(XOF)","imp":"원유, 선박, 정제유, 어류","res":"석유, 천연가스, 다이아몬드, 망간, 철광석, 코발트, 보크사이트, 구리, 금, 니켈, 탄탈럼, 규사, 코코아 원두, 커피, 팜유","fx":["CFAfr","580.9"],"ex":[170419,216600,167403],"exi":"합성수지, 건설광산기계, 자동차","im":[17781,6685,89332],"imi":"임산부산물, 산식물, 동제품","nc":[0,0,0,15],"inv":[0,0,0,61962]},"nepal":{"idx":[101,207,77,163,110,180,145,193],"eth":"체트리족(17%), 브라만힐족(11%), 마가르족(7%), 타루족(6%)","lang":"네팔어(공용어)","rel":"힌두교(81%), 불교(8%), 이슬람교(5%)","ind":"-","parl":"양원제(상원 59석, 하원 275석)","cur":"Nepali Rupee(NPR)","imp":"정제유, 천연가스, 의류, 철 환원제","res":"석영, 임산자원, 수력자원, 관광자원, 갈탄, 구리, 코발트, 철광석","fx":["NRs","137.9"],"ex":[36985,30563,46111],"exi":"무기류, 전자응용기기, 비누·치약 및 화장품","im":[4726,5361,6697],"imi":"패션잡화, 기타섬유제품, 의류","nc":[0,4,3,55],"inv":[14786,37092,6864,198967]},"kyrgyz":{"idx":[133,207,78,163,147,180,118,193],"eth":"키르기즈인(74%), 우즈베크인(15%), 러시아인(5%)","lang":"키르기즈어(공용어), 러시아어(공용어), 우즈베크어","rel":"이슬람교(90%, 대부분 수니파)","ind":"1991. 8. 31.(소비에트 연방)","parl":"단원제(90석)","cur":"Kyrgyzstani Som(KGS)","imp":"자동차, 의류, 정제유, 직물","res":"수력자원, 금, 희토류금속, 석탄, 석유, 천연가스, 하석, 수은, 비스무트, 납, 아연","fx":["KGS","87.5"],"ex":[372854,1171715,1785815],"exi":"자동차, 비누·치약 및 화장품, 건설광산기계","im":[541,2221,3424],"imi":"축산부산물, 산식물, 반도체","nc":[4,4,8,115],"inv":[10908,5129,10573,132334]},"tajikistan":{"idx":[143,207,80,163,164,180,128,193],"eth":"타지크인(84%), 우즈베크인(14%)","lang":"타지크어(공용어), 러시아어, 우즈베크어","rel":"이슬람교(98%; 수니파 95%, 시아파 3%)","ind":"1991. 9. 9.(소비에트 연방)","parl":"양원제(상원 33석, 하원 63석)","cur":"Somoni(TJS)","imp":"의류, 신발, 자동차, 밀","res":"수력자원, 석유, 우라늄, 수은, 갈탄, 납, 아연, 안티모니, 텅스텐, 은, 금","fx":["SM","10.4"],"ex":[92676,115013,188907],"exi":"자동차, 기호식품, 건설광산기계","im":[368,174,6012],"imi":"알루미늄, 기타인쇄물, 반도체","nc":[0,3,0,18],"inv":[0,205,500,60846]},"peru":{"idx":[48,207,96,163,129,180,79,193],"eth":"메스티조(60%), 원주민(26%), 백인(6%)","lang":"스페인어(공용어), 케추아어(공용어), 아이마라어(공용어)","rel":"가톨릭(66%), 개신교(22%)","ind":"1821. 7. 28.(스페인)","parl":"단원제(130석)","cur":"Sol(PEN)","imp":"정제유, 원유, 자동차, 트럭","res":"구리, 은, 금, 석유, 임산자원, 어족자원, 철광석, 석탄, 인산염, 탄산칼륨, 수력자원, 천연가스","fx":["S/","3.6"],"ex":[777679,688867,605662],"exi":"자동차, 합성수지, 건설광산기계","im":[2846950,2936508,2601550],"imi":"동광, 천연가스, 기타금속광물","nc":[3,2,3,89],"inv":[691501,508992,445183,5184676]}};
@@ -1225,28 +1244,31 @@ const RS2={
   k:`font-family:${RF.mg};font-size:10pt;font-weight:bold;color:${C2.blue};padding:2pt 4pt;white-space:nowrap;vertical-align:top`,
   v:`font-family:${RF.mg};font-size:10pt;color:#000;padding:2pt 6pt 2pt 2pt;vertical-align:top`,
   th:`background:${C2.blue};color:#fff;font-family:${RF.mg};font-size:10pt;font-weight:bold;text-align:center;padding:2pt 4pt;border:1px solid ${C2.blue}`,
-  thL:`background:${C2.gr};font-family:${RF.mg};font-size:10pt;font-weight:bold;text-align:center;padding:2pt 4pt;border:1px solid ${C2.ln}`,
-  td:`font-family:${RF.mg};font-size:10pt;color:#000;text-align:center;padding:2pt 4pt;border:1px solid ${C2.ln}`,
+  thL:`background:${C2.gr};font-family:${RF.mg};font-size:10pt;font-weight:bold;text-align:center;padding:2pt 4pt;border:1px solid #b2b2b2`,
+  td:`font-family:${RF.mg};font-size:10pt;color:#000;text-align:center;padding:2pt 4pt;border:1px solid #b2b2b2`,
   unit:`font-family:${RF.mg};font-size:9pt;color:#000;text-align:right;margin:2pt 0 1pt`,
   fn:`font-family:${RF.mg};font-size:9pt;color:#000;margin:2pt 0 0;line-height:140%`,
   boxHd:`background:${C2.blue};color:#fff;font-family:${RF.mg};font-size:12pt;font-weight:bold;text-align:center;padding:3pt 0;letter-spacing:.3em`,
   par:`margin:3pt 0;padding-left:1.1em;text-indent:-1.1em;font-family:${RF.mg};font-size:11pt;line-height:160%;color:#000;text-align:justify`,
   sub:`margin:2pt 0;padding-left:2.1em;text-indent:-1em;font-family:${RF.mg};font-size:11pt;line-height:160%;color:#000;text-align:justify`,
   note:`margin:2pt 0 2pt 1.1em;font-family:${RF.mg};font-size:9.5pt;line-height:150%;color:#000`};
+["par","sub"].forEach(k=>{RS2[k]+=";letter-spacing:-.015em;word-break:keep-all";});
 /* 근거 괄호(출처 표기)를 제거해 본문만 남김 — 보고서 하단 '자료'로 일괄 표기 */
 function r2Strip(t){let s=String(t),out="",i=0;
   while(i<s.length){if(s[i]==="("){let d=0,j=i;for(;j<s.length;j++){if(s[j]==="(")d++;else if(s[j]===")"){d--;if(!d)break;}}
       const g=s.slice(i,j+1);if(/Report|DSA|Article IV|Table \d|국회 결의|EDCF 국가별/.test(g)){i=j+1;continue;}}
     out+=s[i];i++;}
   return out.replace(/\s+([,.;])/g,"$1").replace(/\s{2,}/g," ").trim();}
+const r2Sub=t=>{const w=rlw(t),e=esc(t),m=e.match(/^([^,:(（]{2,28}):\s?/);return `<p style="${RS2.sub}${w?`;padding-left:${(2.1+w).toFixed(2)}em`:""}">· ${m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e)}</p>`;};
 const r2Sent=t=>r2Strip(t).split(/(?<=[임음함됨망봄짐])\.\s+/).map(x=>x.trim().replace(/\.$/,"")).filter(Boolean);
 const r2Bar=t=>`<table style="border-collapse:collapse;width:100%;margin:8pt 0 4pt"><tr><td style="${RS2.bar}">${t}</td><td style="${RS2.barLine}">&nbsp;</td></tr></table>`;
 const r2Fmt=v=>{if(v==null)return "-";const m=v/1000;return m<10?m.toFixed(1):Math.round(m).toLocaleString("en-US");};
 function r2Grid(rows){return `<table style="border-collapse:collapse;width:100%">${rows.map(r=>`<tr>${r.map((x,i)=>i%2?`<td style="${RS2.v}">${x}</td>`:`<td style="${RS2.k}">${x}</td>`).join("")}</tr>`).join("")}</table>`;}
 function r2Tbl(head,rows,opt={}){
   const th=(v,i)=>`<td style="${RS2.th}">${v}</td>`;
-  const td=(v,i)=>i===0?`<td style="${RS2.thL}${opt.left?";text-align:left":""}">${v}</td>`:`<td style="${RS2.td}">${v}</td>`;
-  return `<table style="border-collapse:collapse;width:100%">${head?`<tr>${head.map(th).join("")}</tr>`:""}${rows.map(r=>`<tr>${r.map(td).join("")}</tr>`).join("")}</table>`;}
+  const H=";background:#faf3db;font-weight:bold";
+  const td=(v,i,ri)=>i===0?`<td style="${RS2.thL}${opt.left?";text-align:left":""}${opt.hl&&ri===0?H:""}">${v}</td>`:`<td style="${RS2.td}${opt.hl&&ri===0?H:""}">${v}</td>`;
+  return `${opt.unit?`<p style="${RS2.unit}">(${opt.unit})</p>`:""}<table style="border-collapse:collapse;width:100%">${head?`<tr>${head.map(th).join("")}</tr>`:""}${rows.map((r,ri)=>`<tr>${r.map((v,i)=>td(v,i,ri)).join("")}</tr>`).join("")}</table>`;}
 function r2Credit(c){const ov=OVR[c.id]||[],ni=(ov[11]||"");
   const oe=OECD[c.id]?String(OECD[c.id][0]).replace(/등급.*$/,""):((ni.match(/OECD\s*(\d)/)||[])[1]||"-");
   const md=(ni.match(/Moody's\s*([^,]+)/)||[])[1]||"-",ft=(ni.match(/Fitch\s*([^,]+)/)||[])[1]||"-";
@@ -1279,13 +1301,13 @@ function r2DebtBox(c,o){const x=TR[c.id],mac=c.fw==="MAC";let s="";
   if(o.tr&&x){const n=Math.min(5,x.y.length),code={"실적":"a","전망":"p","추정":"e"};
     const cs=x.st.slice(0,n).map(v=>code[v]||"");
     const fmt=(l,v)=>v==null?"n/a":(l.includes("억불")&&v>=100?Math.round(v).toLocaleString("en-US"):v.toFixed(1));
-    s+=`<div style="margin-top:6pt"></div>`+r2Tbl(["구분",...x.y.slice(0,n).map((y,i)=>`${esc(y)}${cs[i]}`)],x.rows.map(([l,v])=>[esc(l),...v.slice(0,n).map(e=>fmt(l,e))]));
+    s+=`<div style="margin-top:6pt"></div>`+r2Tbl(["구분",...x.y.slice(0,n).map((y,i)=>`${esc(y)}${cs[i]}`)],x.rows.map(([l,v])=>[esc(l),...v.slice(0,n).map(e=>fmt(l,e))]),{hl:true,unit:"단위: %, 별도 표기 제외"});
     const lg={a:"actual",e:"estimated",p:"projection"};
     s+=`<p style="${RS2.fn}">*${[...new Set(cs)].filter(Boolean).sort((a,b)=>"aep".indexOf(a)-"aep".indexOf(b)).map(k=>`${k}: ${lg[k]}`).join(", ")}. 단위: %(별도 표기 제외), 'n/a'는 보고서 미수록${x.rows.some(r=>r[0].includes("공적외채"))?". 공적외채는 공공·공공보증(PPG) 외채 기준":""}</p>`+(x.notes||[]).map(t=>`<p style="${RS2.fn}">* ${esc(r2Strip(t).replace(/^※\s*/,""))}</p>`).join("");}
   if(o.debt){const d=DS[c.id];let b="";
     const grp=(lab,arr)=>{const it=(arr||[]).filter(Boolean);if(!it.length)return "";
       const real=it.filter(x=>!/^※/.test(x[0])),nt=it.filter(x=>/^※/.test(x[0]));if(!real.length&&!nt.length)return "";
-      let g=real.length?`<p style="${RS2.par}">- <b>[${lab}]</b> ${esc(r2Strip(real[0][0]))}</p>`+real.slice(1).map(x=>`<p style="${RS2.sub}">· ${esc(r2Strip(x[0]))}</p>`).join(""):"";
+      let g=real.length?`<p style="${RS2.par}">- <b>[${lab}]</b> ${rSB(esc(r2Strip(real[0][0])))}</p>`+real.slice(1).map(x=>r2Sub(r2Strip(x[0]))).join(""):"";
       return g+nt.map(x=>`<p style="${RS2.note}">* ${esc(r2Strip(x[0]).replace(/^※\s*/,""))}</p>`).join("");};
     if(d){b+=grp("공공채무",[...(d.pub.size||[]),...(d.pub.str||[])])+grp("대외채무(외채)",[...(d.ext.size||[]),...(d.ext.str||[])]);}
     else if(c.debt)b+=grp("채무 규모",c.debt);
@@ -1293,12 +1315,12 @@ function r2DebtBox(c,o){const x=TR[c.id],mac=c.fw==="MAC";let s="";
   if(o.pcl&&RST[c.id]){const b=rstItems(c,1).map(x=>`<p style="${RS2.par}">- ${esc(r2Strip(x[0]))}</p>`).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">채무재조정 경과</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   if(o.pcl&&PCL[c.id]){const it=pclItems(c);
-    const b=`<p style="${RS2.par}">- ${esc(it[0][0])}</p>`+it.slice(1).map(x=>`<p style="${RS2.sub}">· ${esc(x[0])}</p>`).join("");
+    const b=`<p style="${RS2.par}">- ${esc(it[0][0])}</p>`+it.slice(1).map(x=>r2Sub(x[0])).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">파리클럽 채무조정</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   if(o.ap&&SUM[c.id]){const sm=SUM[c.id];
     const neg=r2Sent(sm.neg),pos=r2Sent(sm.pos);
-    let b=neg.map(t=>`<p style="${RS2.par}">- <b>[Risk]</b> ${esc(t)}</p>`).join("");
-    b+=pos.map(t=>`<p style="${RS2.par}">- <b>[Mitigant]</b> ${esc(t)}</p>`).join("");
+    let b=neg.map(t=>`<p style="${RS2.par}">- <b>[Risk]</b> ${rSB(esc(t))}</p>`).join("");
+    b+=pos.map(t=>`<p style="${RS2.par}">- <b>[Mitigant]</b> ${rSB(esc(t))}</p>`).join("");
     s+=`<table style="border-collapse:collapse;width:100%;margin:10pt 0 0;border:1.5px solid #000"><tr><td style="${RS2.boxHd}">종 합 의 견</td></tr><tr><td style="padding:4pt 8pt">${b}</td></tr></table>`;}
   const sl=(c.srcs||[]).map(x=>x[0]);if(o.pcl&&PCL[c.id])sl.push(`${PCL_SRC}(${PCL[c.id].upd} 갱신)`);
   s+=`<p style="${RS2.fn};margin-top:4pt">* 자료: ${esc(EN[c.id]||c.name)}, ${esc(sl.join("; "))}</p>`;
