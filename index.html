@@ -390,12 +390,17 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 .rbtn:hover,.rbtn:focus-visible{filter:brightness(1.15)}
 .top-link{font-size:14px;padding:7px 18px}
 @media (max-width:640px){.ind thead th{font-size:12px;padding:6px 3px}.ind td.num{font-size:13px}.blk h4,.fa h4,.ov h4{font-size:15px}.rbtn,.top-link{font-size:13px;padding:6px 14px}}
+
+.ind thead th,.rtt thead th,#summary thead th,.cmp thead th{font-size:16px}
+.ind thead tr.st th{font-size:13.5px!important}
+.ind thead th[style*="right"]{font-size:16.5px}
+@media (max-width:640px){.ind thead th{font-size:13px}.ind thead tr.st th{font-size:11.5px!important}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.2 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.14. · Ver. 7.3 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1277,7 +1282,7 @@ function r2Strip(t){let s=String(t),out="",i=0;
       const g=s.slice(i,j+1);if(/Report|DSA|Article IV|Table \d|국회 결의|EDCF 국가별/.test(g)){i=j+1;continue;}}
     out+=s[i];i++;}
   return out.replace(/\s+([,.;])/g,"$1").replace(/\s{2,}/g," ").trim();}
-const r2Sub=t=>{const w=rlw(t),e=esc(t),m=e.match(/^([^,:(（]{2,28}):\s?/);return `<p style="${RS2.sub}${w?`;padding-left:${(2.1+w).toFixed(2)}em`:""}">· ${m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e)}</p>`;};
+const r2Sub=t=>{const w=rlw(t),e=esc(t),m=e.match(/^([^,:(（]{2,28}):\s?/);return `<p style="${RS2.sub}${w?`;padding-left:${(2.1+w).toFixed(2)}em;text-indent:-${(1+w).toFixed(2)}em`:""}">· ${m?`<b>${m[1]}</b>: ${rSB(e.slice(m[0].length))}`:rSB(e)}</p>`;};
 const r2Sent=t=>r2Strip(t).split(/(?<=[임음함됨망봄짐])\.\s+/).map(x=>x.trim().replace(/\.$/,"")).filter(Boolean);
 const r2Bar=t=>`<table style="border-collapse:collapse;width:100%;margin:8pt 0 4pt"><tr><td style="${RS2.bar}">${t}</td><td style="${RS2.barLine}">&nbsp;</td></tr></table>`;
 const r2Fmt=v=>{if(v==null)return "-";const m=v/1000;return m<10?m.toFixed(1):Math.round(m).toLocaleString("en-US");};
@@ -1366,6 +1371,15 @@ const rFmt=()=>{const r=document.querySelector('input[name="rpfmt"]:checked');re
 function rOpts(){const o={};document.querySelectorAll(rFmt()==="v2"?"#rpOpts2 input":"#rpOpts input").forEach(i=>o[i.value]=i.checked);return o;}
 document.getElementById("rpFmt").addEventListener("change",()=>{const v2=rFmt()==="v2";document.getElementById("rpOpts2").hidden=!v2;document.getElementById("rpOpts").hidden=v2;});
 let rLast=null;
+function rFit(root){root.querySelectorAll("p").forEach(p=>{const cs=getComputedStyle(p);if(cs.textAlign!=="justify")return;
+  const pr=p.getBoundingClientRect(),R=pr.right-parseFloat(cs.paddingRight);
+  const brs=[...p.querySelectorAll("br")];const segs=[];let prev=null;
+  [...brs,null].forEach(b=>{const r=document.createRange();if(prev)r.setStartAfter(prev);else r.setStartBefore(p.firstChild);if(b)r.setEndBefore(b);else r.setEndAfter(p.lastChild);segs.push(r);prev=b;});
+  const slack=()=>{let m=0;segs.forEach(r=>{const ln={};[...r.getClientRects()].filter(x=>x.width>1).forEach(x=>{const k=Math.round(x.top/3);ln[k]=Math.max(ln[k]||-1e9,x.right);});
+    const ks=Object.keys(ln).map(Number).sort((a,b)=>a-b);ks.pop();ks.forEach(k=>{m=Math.max(m,R-ln[k]);});});return m;};
+  p.style.textAlign="left";let best=0,bs=slack();
+  for(const v of [-.01,-.02,-.03]){p.style.letterSpacing=v+"em";const s=slack();if(s<bs-0.5){bs=s;best=v;}}
+  p.style.textAlign="";p.style.letterSpacing=best?best+"em":"";});}
 function openReport(ids){
   const o=rOpts(),suffix=document.getElementById("rpSuffix").value.trim()||"채무현황",today=rToday();
   const list=D.filter(c=>ids.includes(c.id));
@@ -1373,7 +1387,7 @@ function openReport(ids){
   const paper=document.getElementById("rptPaper");
   paper.innerHTML=list.map(c=>rFmt()==="v2"?rCountry2(c,o):rCountry(c,o,suffix,today)).join("");
   document.getElementById("rptMsg").textContent=`${list.length}개국 보고서 · 본문 클릭 시 직접 수정 가능(굵게: Ctrl+B)`;
-  const m=document.getElementById("rptModal");m.hidden=false;document.body.style.overflow="hidden";m.scrollTop=0;
+  const m=document.getElementById("rptModal");m.hidden=false;document.body.style.overflow="hidden";m.scrollTop=0;try{rFit(paper);}catch(e){}
   document.getElementById("rptCopy").focus();}
 function closeReport(){document.getElementById("rptModal").hidden=true;document.body.style.overflow="";}
 function rDocHtml(){const paper=document.getElementById("rptPaper");
