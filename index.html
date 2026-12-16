@@ -492,6 +492,8 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
   header.top h1{font-size:24px;line-height:1.25}
   header.top .top-link{padding:3px 12px;font-size:13px;margin-top:2px}
   .stk .disc{margin:0;padding:3px 12px;font-size:12.5px;line-height:1.4}
+  .stk{z-index:31}
+  .cur-c{top:var(--hh,0px);z-index:29}
   nav.idx{top:calc(var(--hh,0px) + 12px);max-height:calc(100vh - var(--hh,0px) - 24px)}
   .layout{margin-top:12px}
   .country,.sec{scroll-margin-top:calc(var(--hh,0px) + 10px)}
@@ -501,7 +503,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <div class="stk"><header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.16. · Ver. 10.1 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.16. · Ver. 10.2 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1572,7 +1574,7 @@ document.getElementById("countries").addEventListener("click",e=>{const b=e.targ
 (function(){
   const bar=document.getElementById("curC");let cur=null,tick=false;
   function navH(){const n=document.querySelector("nav.idx");if(!n)return 0;const s=getComputedStyle(n);if(s.position!=="sticky")return 0;const r=n.getBoundingClientRect();return r.top<=1?r.bottom:0;}
-  function upd(){tick=false;const off=navH();bar.style.top=off+"px";
+  function upd(){tick=false;const off=navH()||(parseFloat(document.documentElement.style.getPropertyValue("--hh"))||0);bar.style.top=off+"px";
     let hit=null;for(const a of document.querySelectorAll("article.country")){const r=a.getBoundingClientRect();const hd=a.querySelector(".c-head");const hb=hd?hd.getBoundingClientRect().bottom:r.top;
       if(r.top<off+4&&r.bottom>off+60&&hb<off+4){hit=[a,r];break;}}
     if(!hit){bar.classList.remove("on");cur=null;return;}
