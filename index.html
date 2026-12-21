@@ -510,7 +510,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <div class="stk"><header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.21. · Ver. 10.8 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.21. · Ver. 10.9 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 37개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1258,7 +1258,7 @@ function renderCountries(){
       </div>
       <div class="c-src">출처: ${c.srcs.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>
       ${SUG[c.id]?`<div class="c-sug">${esc(SUG[c.id])}</div>`:""}
-      ${c.fw==="LIC-DSF"&&(c.risk==="high"||c.risk==="crisis")?`<div class="c-news"><a class="newschip" href="https://claude.ai/artifact/Kgm5xFb9tMykjiEwzNZJvc" target="_blank" rel="noopener noreferrer">고위험국 주간 기사 스크랩 ↗</a></div>`:""}
+      ${c.fw==="LIC-DSF"&&(c.risk==="high"||c.risk==="crisis")?`<div class="c-news"><a class="newschip" href="https://debt-board-kr.github.io/country-dsa-info/scrap/" target="_blank" rel="noopener noreferrer">고위험국 주간 기사 스크랩 ↗</a></div>`:""}
     </article>`;}).join("");
 }
 
