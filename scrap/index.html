@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>#EDCF 고위험국 주간 기사 스크랩</title>
+<style>
+:root{
+  --bg:#F4F7FA;--surface:#fff;--ink:#1d2733;--muted:#5f6b78;--line:#dbe3ea;
+  --blue:#00A3E9;--deep:#005DA2;--gray:#727171;--soft:#E6F4FB;
+  --red:#C0505B;--red-bg:#FBECEE;--amber:#A8741E;--amber-bg:#FBF3E3;--green:#2E7D5B;--green-bg:#E7F4EC;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.nb{white-space:nowrap}
+a{color:var(--deep)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.pinfo{font-size:11px;color:var(--muted);opacity:.7;margin:0 0 -8px 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+header.card{padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:22px;color:var(--deep);letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+.meta{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+h2{font-size:16px;margin:0;color:var(--deep)}
+.sec{padding:16px 18px}
+.sech{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;margin-bottom:10px}
+.sub{font-size:12px;color:var(--muted)}
+/* 요약표 */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);font-weight:600;background:#F7FAFC;white-space:nowrap}
+.sum{min-width:860px}
+.sum td.c{text-align:center}
+.sum tr{cursor:pointer}
+.sum tr:hover td{background:#F3F9FD}
+.sum tr.on td{background:var(--soft)}
+.sum tr.on td:first-child{box-shadow:inset 3px 0 0 var(--deep)}
+.cn{font-weight:700;white-space:nowrap}
+.cn small{font-weight:400;color:var(--muted);margin-left:4px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.r-crisis{background:var(--red-bg);color:var(--red)}
+.r-high{background:var(--amber-bg);color:var(--amber)}
+.r-other{background:#EEF1F4;color:var(--gray)}
+.cell{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:24px;border-radius:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.n0{color:#b7c2cc;font-weight:400}
+.n1{background:#D6EEF9;color:var(--deep)}
+.n2{background:#8CCDEE;color:#08385f}
+.n3{background:var(--deep);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--muted);margin-top:8px;align-items:center}
+.legend .cell{min-width:22px;height:16px;font-size:10px}
+/* 국가 패널 */
+.ph{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:21px;color:var(--ink)}
+.ph h2 small{font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{font-size:12px;background:#F3F6F9;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.fact b{color:var(--deep);font-weight:600;margin-right:4px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;padding:14px 18px}
+.st{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.st[aria-pressed="true"]{border-color:var(--deep);box-shadow:0 0 0 1px var(--deep) inset;background:#F3F9FD}
+.st .t{font-size:12.5px;font-weight:700;color:var(--deep);display:flex;justify-content:space-between;gap:6px}
+.st .t .cnt{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.st .t .cnt.has{color:#fff;background:var(--deep);border-radius:999px;padding:0 7px}
+.st .d{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.box{padding:14px 18px;border-top:1px solid var(--line)}
+h3{font-size:14px;margin:0 0 8px;color:var(--deep);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+h3 em{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:400}
+/* 기사 */
+.flt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.flt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;cursor:pointer}
+.flt button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.news{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.news li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:78px 1fr;gap:4px 12px}
+.news li:first-child{border-top:0}
+.news time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.news .wk{display:block;font-size:10.5px;color:var(--blue);font-weight:700}
+.news .tt{font-weight:600;font-size:13.5px}
+.news .x{font-size:12.5px;color:#36424e;margin-top:2px;text-align:justify;text-align-last:left}
+.news .pt{list-style:disc;margin:5px 0 0;padding:0 0 0 18px;display:block}
+.news .pt li{display:list-item;padding:0;border:0;margin:2px 0;font-size:12.5px;color:#36424e;text-align:justify;text-align-last:left}
+.news .pt li::marker{color:var(--blue)}
+.news .ref{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+@media (max-width:600px){.news .pt li{text-align:left}}
+.news .s{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.basis{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.basis h3{font-size:12.5px;margin:0 0 4px;color:var(--deep)}
+.basis p.sub{margin:0 0 6px}
+.basis ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.basis li{font-size:11.5px;line-height:1.5;color:#3c4652;text-align:justify;text-align-last:left}
+.basis li b{color:var(--deep);margin-right:4px;white-space:nowrap}
+@media (max-width:600px){.basis li{text-align:left}}
+.basis li .src{display:block;color:var(--muted);text-align:left}
+.basis li .src a{color:var(--muted)}
+.grade{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;border:1px solid;white-space:nowrap}
+.g1{color:#005DA2;border-color:#79BAEC;background:#EEF6FC}.g2{color:#2B547E;border-color:#A3AFBC;background:#F4F6F8}.g3{color:#5F6C75;border-color:#D3D3D3;background:#fff}
+.stag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;white-space:nowrap}
+.s1,.s2,.s3,.s4,.s5,.s6{background:#FBECEE;color:var(--red)}
+.s0{background:var(--soft);color:var(--deep)}
+.news li.dn{opacity:.55}
+.arc{border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:11px;padding:0 8px;cursor:pointer;color:var(--muted)}
+.arc[aria-pressed="true"]{background:#FFF4D6;color:#8A5A00;border-color:#E7C582;font-weight:700}
+.akeep{display:block;font-size:10.5px;color:#8A5A00;font-weight:700}
+.fb{display:inline-flex;gap:4px}
+.fb button{border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:11px;padding:0 8px;cursor:pointer;color:var(--muted)}
+.fb .up[aria-pressed="true"]{background:var(--green-bg);color:var(--green);border-color:#a9d7bf}
+.fb .dn[aria-pressed="true"]{background:var(--red-bg);color:var(--red);border-color:#e8b3b8}
+.fbr{grid-column:2;display:flex;gap:6px;margin-top:4px}
+.fbr input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px}
+.fbr button{border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:12px;padding:0 10px;cursor:pointer}
+.empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+/* 설정 */
+details.card>summary{padding:12px 18px;cursor:pointer;font-weight:700;color:var(--deep);list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"▸ ";color:var(--muted)}
+details.card[open]>summary::before{content:"▾ "}
+details.card>summary small{font-weight:400;color:var(--muted);margin-left:8px}
+.cfg{padding:0 18px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.cfg h4{margin:0 0 6px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:#F1F5F8;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 9px;font-size:12px}
+.chip.rule{border-radius:6px;background:#FFF8EC}
+.chip button{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:13px;line-height:1;padding:2px 5px}
+.cfg input[type=text],.cfg select{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit;font-size:12.5px;background:#fff}
+.row{display:flex;gap:6px}.row select{flex:1}
+.btn{border:1px solid var(--deep);background:var(--deep);color:#fff;border-radius:6px;font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+footer{font-size:11.5px;color:var(--muted);padding:0 4px;text-align:justify;text-align-last:left}
+#cfg,.news .fb,.news .arc,.news .fbr,.news .akeep,[data-f="arc"]{display:none!important}
+.mirror{font-size:12px;color:var(--muted);margin:0 0 -6px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mirror">공개 사본(GitHub) · 원본에서 매주 월요일 갱신 · <a href="https://claude.ai/artifact/Kgm5xFb9tMykjiEwzNZJvc" target="_blank" rel="noopener">원본 보기(claude.ai)</a></div>
+  <div class="pinfo">만든이 PMJ · 최신 업데이트 '26.12.17. · Ver. 2.7</div>
+  <header class="card">
+    <div>
+      <h1>EDCF <em>고위험국</em> 주간 기사 스크랩</h1>
+      <p class="lead">IMF·WB DSA 외채위험 ‘In debt distress’·‘High’ 국가를 대상으로, 채무재조정 선행지표 기사를 매주 월요일 실행일 기준 최근 2주(실행일 포함) 범위에서 모읍니다.</p>
+    </div>
+    <div class="meta"><span id="m-news">기사 수집 —</span><span id="m-board">국가 명단 확인 —</span></div>
+  </header>
+
+  <section class="card sec" aria-labelledby="h-sum">
+    <div class="sech"><h2 id="h-sum">국가별 선행지표 요약</h2><span class="sub" id="sum-sub"></span></div>
+    <div class="tw"><table class="sum" id="sum"></table></div>
+    <div class="legend">
+      <span>칸의 숫자 = 해당 지표 기사 건수(수집 기간: 실행일 기준 최근 2주)</span>
+      <span><span class="cell n1">1</span> <span class="cell n2">2</span> <span class="cell n3">3+</span></span>
+    </div>
+    <div class="basis" aria-labelledby="h-basis">
+      <h3 id="h-basis">선행지표 근거</h3>
+      <p class="sub">①~⑥은 지표 유형을 구분하는 식별 번호이며 발생 순서를 뜻하지 않습니다.</p>
+      <ul>
+        <li><b>① 유동성 악화</b>IMF 조기경보 연구는 지급능력·유동성 요인을 반영한 거시 변수로 1년 뒤 채무위기 진입을 예측하는 모형을 제시함(로짓 모형 74%, 의사결정나무 89% 예측).<span class="src">Manasse·Roubini·Schimmelpfennig(2003.11.), <a href="https://www.imf.org/en/publications/wp/issues/2016/12/30/predicting-sovereign-debt-crises-16951" target="_blank" rel="noopener">“Predicting Sovereign Debt Crises”, IMF WP/03/221</a></span></li>
+        <li><b>② 시장 신호</b>국채 스프레드 1,000bp(10%p) 초과는 연구에서 채무곤란(distress) 판단 기준으로 쓰이나, 관행적이며 다소 자의적인 기준임. 신용등급은 등급이 낮을수록 디폴트 확률이 높아지는 관계를 보여, 등급 하향은 디폴트 위험 상승을 뜻함.<span class="src">Wright·Smaldone, St. Louis Fed(2023.9.5.), <a href="https://www.stlouisfed.org/on-the-economy/2023/sep/are-developing-countries-facing-possible-debt-crisis" target="_blank" rel="noopener">“Are Developing Countries Facing a Possible Debt Crisis?”</a> / Duggar, Moody’s(2018.12.), <a href="https://www.esm.europa.eu/sites/default/files/migration_files/day_2_session_2_duggar.pdf" target="_blank" rel="noopener">“Challenges with Assessing Sovereign Debt Sustainability”</a>(근거: Moody’s, Sovereign Default and Recovery Rates 1983-2017, 2018.7.)</span></li>
+        <li><b>③ IMF 지원 요청 · ④ DSA 지속불가능 · ⑥ 공식 신청</b>채무재조정 실무 지침은 IMF 프로그램의 조기 마련, IMF·WB DSA와 거시 틀에 따른 조정 규모(restructuring envelope) 산정, IMF 이사회 승인 전 공식 양자 채권국의 재정지원 확약(financing assurances), 공동프레임워크 대상국의 공식채권자위원회 구성(이후 MoU·양자협정)을 핵심 절차로 정리함.<span class="src">GSDR(2026.4.15. 개정판), <a href="https://www.imf.org/-/media/files/about/faq/gsdr/041526-gsdr-restructuring-playbook.pdf" target="_blank" rel="noopener">“Sovereign Debt Restructuring: A Playbook for Country Authorities”</a> p.2~6</span></li>
+        <li><b>⑤ 연체 발생</b>채무재조정 실증연구는 지급 불이행 이전의 ‘선제적 조정’과 ‘연체 후 조정’을 구분하며, 1978~2010년 채무재조정의 38%가 지급 불이행 이전에 이뤄져 연체가 재조정의 필수 전제는 아님.<span class="src">Asonuma·Trebesch(2015.11.), <a href="https://econpapers.repec.org/RePEc:cpr:ceprdp:10950" target="_blank" rel="noopener">“Sovereign Debt Restructurings: Preemptive or Post-Default”, CEPR DP No.10950</a></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" id="panel" aria-live="polite"></section>
+
+  <details class="card" id="cfg">
+    <summary>수집 기준 설정<small id="cfg-st"></small></summary>
+    <div class="cfg">
+      <div><h4>검색 키워드 <span class="sub" id="kw-n"></span></h4><div class="chips" id="kw"></div>
+        <input type="text" id="kw-in" maxlength="40" placeholder="키워드 입력 후 Enter (예: 유로본드 상환)" aria-label="검색 키워드 추가"></div>
+      <div><h4>수집 규칙</h4><div class="chips" id="pr"></div>
+        <input type="text" id="pr-in" maxlength="120" placeholder="규칙 입력 후 Enter (예: 정상회담은 한국과의 회담만)" aria-label="수집 규칙 추가"></div>
+      <div><h4>국가 수동 추가 <span class="sub">(High·distress 외 국가)</span></h4><div class="chips" id="wc"></div>
+        <div class="row"><select id="wc-sel" aria-label="추가할 국가"></select><button type="button" class="btn" id="wc-add">추가</button></div></div>
+    </div>
+  </details>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="board-data.js"></script>
+<script src="news-data.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const B=window.BOARD||{D:[]},N=window.NEWS||{c:{}};
+const STG=[
+  {k:"1",s:"① 유동성 악화",d:"외환보유액 급감·통화 급절하·국제채 발행 연기·담보부/TRS 조달"},
+  {k:"2",s:"② 시장 신호",d:"국제채 스프레드 급등(1,000bp 안팎)·신용등급 하향"},
+  {k:"3",s:"③ IMF 지원 요청",d:"신규 프로그램 요청·리뷰 지연·이행기준 면제"},
+  {k:"4",s:"④ DSA 지속불가능",d:"DSA 등급 하향·지속불가능 판정·재정지원 확약"},
+  {k:"5",s:"⑤ 연체 발생",d:"유로본드·양자 채권 연체·지급유예"},
+  {k:"6",s:"⑥ 공식 신청",d:"공동프레임워크·파리클럽 채무조정 요청·채권자위원회"},
+  {k:"0",s:"지표 변동",d:"성장률·물가·재정·외채 등 주요 지표 발표·전망 변경"}];
+const SL=Object.fromEntries(STG.map(x=>[x.k,x.s]));
+const GL={1:"1등급 공식",2:"2등급 통신·경제지",3:"3등급 지정 매체"};
+const LEGACY={LAO:"laos",BGD:"bangladesh",VNM:"vietnam",PHL:"philippines",KHM:"cambodia",TZA:"tanzania",MAR:"morocco",BOL:"bolivia"};
+
+/* ---------- 대상 국가 ---------- */
+let MANUAL=[];  // [{id,name,en}]
+const byId=id=>B.D.find(d=>d.id===id);
+const isAuto=d=>d&&(d.risk==="crisis"||d.risk==="high");
+function targets(){const a=B.D.filter(isAuto).sort((x,y)=>(x.risk===y.risk?0:x.risk==="crisis"?-1:1));
+  MANUAL.forEach(m=>{const d=byId(m.id);if(d&&!a.includes(d))a.push(d);});return a;}
+
+/* ---------- 기사 ---------- */
+const P=(N.period||"").split("~");const PS=P[0]||"",PE=P[1]||"";
+function itemsOf(id){const out=[];for(const [k,v] of Object.entries(N.c||{})){const kid=LEGACY[k]||k;if(kid===id&&Array.isArray(v))out.push(...v);}
+  const seen=new Set(out.map(i=>i.url));Object.values(ARC).forEach(a=>{if(a&&a.cid===id&&!seen.has(a.url)){seen.add(a.url);out.push({...a,fromArc:true});}});
+  return out.map(i=>({...i,st:STG.some(s=>s.k===String(i.st))?String(i.st):"0"})).sort((a,b)=>String(b.d).localeCompare(String(a.d)));}
+let ARC={};const isArc=i=>!!ARC[FBK(i.url)];
+const inWeek=i=>PS&&PE&&i.d>=PS&&i.d<=PE;
+
+/* ---------- 상태 ---------- */
+let SEL=null,FILT="all";
+try{const s=JSON.parse(localStorage.getItem("edcf-scrap-v2")||"null");if(s){SEL=s.sel||null;}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem("edcf-scrap-v2",JSON.stringify({sel:SEL}));}catch(e){}};
+
+/* ---------- 요약표 ---------- */
+function renderSum(){const T=targets();if(!SEL||!T.some(d=>d.id===SEL))SEL=T[0]&&T[0].id;
+  const h=`<thead><tr><th>국가</th><th>DSA 외채위험</th>${STG.map(s=>`<th class="c" title="${esc(s.d)}">${esc(s.s)}</th>`).join("")}<th class="c">수집 기간 계</th></tr></thead>`;
+  const rows=T.map(d=>{const it=itemsOf(d.id).filter(inWeek);const cnt=k=>it.filter(i=>i.st===k).length;
+    const cell=k=>{const n=cnt(k);return `<td class="c"><span class="cell ${n?"n"+Math.min(n,3):"n0"}">${n||"·"}</span></td>`;};
+    const rc=d.risk==="crisis"?"r-crisis":d.risk==="high"?"r-high":"r-other";
+    return `<tr data-c="${esc(d.id)}" class="${d.id===SEL?"on":""}" tabindex="0" aria-selected="${d.id===SEL}"><td class="cn">${esc(d.name)}<small>${esc((B.EN&&B.EN[d.id])||"")}</small>${isAuto(d)?"":' <span class="pill r-other">수동</span>'}</td><td><span class="pill ${rc}">${esc(d.rl)}</span></td>${STG.map(s=>cell(s.k)).join("")}<td class="c"><b>${it.length}</b></td></tr>`;}).join("");
+  $("#sum").innerHTML=h+`<tbody>${rows||`<tr><td colspan="10" class="empty">대상 국가가 없습니다.</td></tr>`}</tbody>`;
+  const nc=T.filter(d=>d.risk==="crisis").length,nh=T.filter(d=>d.risk==="high").length;
+  $("#sum-sub").textContent=`In debt distress ${nc}개국 · High ${nh}개국${MANUAL.length?` · 수동 ${T.length-nc-nh}개국`:""} · 수집 기간 ${PS&&PE?`${PS} ~ ${PE}`:"—"}`;}
+
+/* ---------- 국가 패널 ---------- */
+function renderPanel(){const d=byId(SEL);if(!d){$("#panel").innerHTML='<div class="sec empty">국가를 선택하세요.</div>';return;}
+  const en=(B.EN&&B.EN[d.id])||"",all=itemsOf(d.id),wk=all.filter(inWeek);
+  const rc=d.risk==="crisis"?"r-crisis":d.risk==="high"?"r-high":"r-other";
+  const stages=STG.map(s=>{const n=wk.filter(i=>i.st===s.k).length;
+    return `<button type="button" class="st" data-f="${s.k}" aria-pressed="${FILT===s.k}"><div class="t"><span>${esc(s.s)}</span><span class="cnt${n?" has":""}">${n}건</span></div>
+      <div class="d">${esc(s.d)}</div></button>`;}).join("");
+  /* 기사 */
+  const list=all.filter(i=>FILT==="all"||(FILT==="wk"?inWeek(i):FILT==="arc"?isArc(i):i.st===FILT));
+  const flt=[["all",`전체 ${all.length}`],["wk",`수집 기간 ${wk.length}`],["arc",`보관함 ${all.filter(isArc).length}`],...STG.map(s=>[s.k,`${s.s} ${all.filter(i=>i.st===s.k).length}`])];
+  $("#panel").innerHTML=`<div class="ph"><div><h2>${esc(d.name)}<small>${esc(en)}</small></h2></div><div class="facts"><span class="fact"><b>DSA 외채위험</b><span class="pill ${rc}">${esc(d.rl)}</span> ${esc(d.asof||"")}</span></div></div>
+   <div class="stages">${stages}</div>
+     <div class="box"><h3>기사 스크랩 <em>8주 자동 보관(‘보관’ 표시 기사는 영구) · 수집 기간 = ${esc(PS||"—")} ~ ${esc(PE||"—")}</em></h3>
+       <div class="flt" role="group" aria-label="기사 분류">${flt.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${FILT===f[0]}">${esc(f[1])}</button>`).join("")}</div>
+       ${list.length?`<ul class="news">${list.map(newsHTML).join("")}</ul>`:'<div class="empty">해당 기사가 없습니다. 다음 월요일 수집부터 반영됩니다.</div>'}</div>`;}
+function newsHTML(i){const key=FBK(i.url),f=FB[key],v=f?f.vote:0;NREG[key]={i,target:"c:"+SEL};
+  return `<li class="${v===-1?"dn":""}"><time>${esc(String(i.d).replace(/-/g,"."))}${inWeek(i)?'<span class="wk">수집 기간</span>':""}${isArc(i)?'<span class="akeep">보관</span>':""}</time>
+   <div><div class="tt"><span class="stag s${i.st}">${esc(SL[i.st])}</span>${esc(i.t)}</div>${i.x?`<div class="x">${esc(i.x)}</div>`:""}${Array.isArray(i.pt)&&i.pt.length?`<ul class="pt" aria-label="주요 내용">${i.pt.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:""}${Array.isArray(i.ref)&&i.ref.length?`<div class="ref"><span>요약 근거 원문:</span>${i.ref.map(r=>`<span>${GL[r.g]?`<span class="grade g${r.g}">${GL[r.g]}</span> `:""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.outlet||"원문")}${r.d?` (${esc(String(r.d).replace(/-/g,"."))}.)`:""}</a></span>`).join("")}</div>`:""}
+   <div class="s">${GL[i.g]?`<span class="grade g${i.g}" title="출처 등급">${GL[i.g]}</span>`:""}<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.outlet||"원문")}</a>${i.kw?`<span>키워드: ${esc(i.kw)}</span>`:""}
+   <button type="button" class="arc" data-arc="${key}" aria-pressed="${isArc(i)}" title="자동 삭제 없이 영구 보관">${isArc(i)?"보관됨":"보관"}</button><span class="fb"><button type="button" class="up" data-fb="1" data-k="${key}" aria-pressed="${v===1}">좋아요</button><button type="button" class="dn" data-fb="-1" data-k="${key}" aria-pressed="${v===-1}">싫어요</button></span></div></div>
+   ${v===-1?`<div class="fbr"><input type="text" data-fbr="${key}" maxlength="120" value="${esc(f.reason||"")}" placeholder="이유(선택) — 다음 수집에서 유사 기사 제외" aria-label="싫어요 이유"><button type="button" data-fbrs="${key}">이유 저장</button></div>`:""}</li>`;}
+
+function render(){renderSum();renderPanel();saveLocal();}
+document.addEventListener("click",e=>{const r=e.target.closest("tr[data-c]");if(r){SEL=r.dataset.c;FILT="all";render();$("#panel").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const f=e.target.closest("[data-f]");if(f){FILT=FILT===f.dataset.f&&f.classList.contains("st")?"all":f.dataset.f;renderPanel();}});
+document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest("tr[data-c]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click();}});
+
+/* ---------- 공유 저장소(db) ---------- */
+let _db=null;async function getDb(){return null;if(_db!==undefined)return _db;try{_db=(window.claude&&claude.use)?await claude.use("db"):null;}catch(e){_db=null;}return _db;}
+let MODE="local";const MST={local:"이 화면에만 반영(공유 저장소 미연결)",loading:"불러오는 중…",shared:"공유 저장 · 매주 수집에 반영",readonly:"보기 전용 — 변경은 저장되지 않음"};
+const stat=()=>{$("#cfg-st").textContent=`키워드 ${KW.length} · 규칙 ${PR.length} · 수동 국가 ${MANUAL.length} · ${MST[MODE]}`;};
+let Q=Promise.resolve();
+const write=(path,data)=>{Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.doc(path).set({...data,updatedAt:new Date().toISOString()});}).catch(()=>{MODE="readonly";stat();});};
+/* 키워드 */
+const KWDEF=["외환보유액 급감","통화 급절하","국제채 발행 연기","담보부 차입","국제채 스프레드","신용등급 하향","IMF 프로그램 요청","IMF 실무진 합의","프로그램 리뷰 지연","이행기준 면제","DSA 위험등급","채무 지속불가능","재정지원 확약","연체","지급유예","유로본드 상환","공동프레임워크","파리클럽","공식채권자위원회","채무조정","국내부채 급증","이자 부담","채무 통계 수정"];
+let KW=[...KWDEF],PR=[];
+function kwRender(){$("#kw").innerHTML=KW.map((w,i)=>`<span class="chip">${esc(w)}<button type="button" data-kwdel="${i}" aria-label="${esc(w)} 삭제">×</button></span>`).join("")||'<span class="sub">키워드 없음</span>';$("#kw-n").textContent=`${KW.length}개`;stat();}
+function prRender(){$("#pr").innerHTML=PR.map((w,i)=>`<span class="chip rule">${esc(w)}<button type="button" data-prdel="${i}" aria-label="규칙 삭제">×</button></span>`).join("")||'<span class="sub">규칙 없음</span>';stat();}
+function wcRender(){$("#wc").innerHTML=MANUAL.map((m,i)=>`<span class="chip">${esc(m.name)}<button type="button" data-wcdel="${i}" aria-label="${esc(m.name)} 제외">×</button></span>`).join("")||'<span class="sub">수동 추가 국가 없음</span>';
+  const opts=B.D.filter(d=>!isAuto(d)&&!MANUAL.some(m=>m.id===d.id)).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  $("#wc-sel").innerHTML=opts.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.rl)})</option>`).join("");stat();}
+const saveKw=()=>{kwRender();write("config/keywords",{c:[...KW],p:[],v:2});};
+const savePr=()=>{prRender();write("config/prefs",{c:[...PR],p:[]});};
+const saveWc=()=>{wcRender();render();write("config/watch",{c:MANUAL.map(m=>({...m})),p:[],v:2});};
+document.addEventListener("click",e=>{let b;
+  if((b=e.target.closest("[data-kwdel]"))){KW.splice(+b.dataset.kwdel,1);saveKw();}
+  else if((b=e.target.closest("[data-prdel]"))){PR.splice(+b.dataset.prdel,1);savePr();}
+  else if((b=e.target.closest("[data-wcdel]"))){MANUAL.splice(+b.dataset.wcdel,1);saveWc();}
+  else if(e.target.closest("#wc-add")){const id=$("#wc-sel").value,d=byId(id);if(d&&!MANUAL.some(m=>m.id===id)){MANUAL.push({id,name:d.name,en:(B.EN&&B.EN[id])||""});saveWc();}}});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="Enter"||e.isComposing||!t.id)return;const v=(t.value||"").trim().replace(/\s+/g," ");
+  if(t.id==="kw-in"){e.preventDefault();if(v&&!KW.includes(v)&&KW.length<40){KW.push(v);saveKw();}t.value="";}
+  if(t.id==="pr-in"){e.preventDefault();if(v&&!PR.includes(v)&&PR.length<30){PR.push(v);savePr();}t.value="";}});
+/* 피드백 */
+const FBK=u=>{let h=5381;for(const ch of String(u))h=((h*33)^ch.codePointAt(0))>>>0;return "u"+h.toString(36);};
+let FB={};const NREG={};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fb]");
+  if(b){const key=b.dataset.k,vote=+b.dataset.fb,R=NREG[key];if(!R)return;const cur=FB[key];
+    if(cur&&cur.vote===vote){delete FB[key];Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.collection("feedback").doc(key).delete();}).catch(()=>{});}
+    else{const i=R.i;const data={url:i.url,t:i.t,d:i.d||"",tag:SL[i.st]||"",st:i.st,outlet:i.outlet||"",target:R.target,vote,reason:vote===-1?((cur&&cur.reason)||""):"",at:new Date().toISOString()};
+      FB[key]=data;Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.collection("feedback").doc(key).set(data);}).catch(()=>{});}
+    renderPanel();return;}
+  const r=e.target.closest("[data-fbrs]");
+  if(r){const key=r.dataset.fbrs,inp=document.querySelector(`[data-fbr="${key}"]`),f=FB[key];if(!f||!inp)return;f.reason=inp.value.trim();f.at=new Date().toISOString();const data={...f};
+    Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.collection("feedback").doc(key).set(data);}).catch(()=>{});r.textContent="저장됨";setTimeout(()=>{r.textContent="이유 저장";},1500);}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-arc]");if(!b)return;const key=b.dataset.arc,R=NREG[key];if(!R)return;
+  if(ARC[key]){delete ARC[key];Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.collection("archive").doc(key).delete();}).catch(()=>{});}
+  else{const i=R.i;const data={url:i.url,t:i.t,d:i.d||"",st:String(i.st),x:i.x||"",outlet:i.outlet||"",kw:i.kw||"",cid:R.target.replace(/^c:/,""),at:new Date().toISOString()};
+    ARC[key]=data;Q=Q.then(async()=>{const db=await getDb();if(db&&MODE==="shared")await db.collection("archive").doc(key).set(data);}).catch(()=>{});}
+  renderSum();renderPanel();});
+async function dbInit(){const db=await getDb();if(!db)return;MODE="loading";stat();
+  const tm=setTimeout(()=>{if(MODE==="loading"){MODE="local";stat();}},10000);const ok=()=>{clearTimeout(tm);if(MODE==="loading")MODE="shared";stat();};
+  db.doc("config/keywords").onSnapshot(s=>{ok();if(s.exists){const d=s.data();if(d&&d.v===2&&Array.isArray(d.c))KW=[...d.c];}kwRender();},()=>{});
+  db.doc("config/prefs").onSnapshot(s=>{ok();if(s.exists){const d=s.data();if(d&&Array.isArray(d.c))PR=[...d.c];}prRender();},()=>{});
+  db.doc("config/watch").onSnapshot(s=>{ok();if(s.exists){const d=s.data();if(d&&d.v===2&&Array.isArray(d.c))MANUAL=d.c.filter(m=>m&&byId(m.id));}wcRender();render();},()=>{});
+  db.collection("archive").onSnapshot(s=>{ok();const m={};s.docs.forEach(x=>{const v=x.data();if(v&&v.url)m[x.id]=v;});ARC=m;renderPanel();},()=>{});
+  db.collection("feedback").onSnapshot(s=>{ok();const m={};s.docs.forEach(x=>{const v=x.data();if(v)m[x.id]=v;});FB=m;renderPanel();},()=>{});}
+
+/* ---------- 시작 ---------- */
+$("#m-news").textContent=`기사 수집 ${N.collectedAt||"—"}${PS?` (수집 기간 ${PS} ~ ${PE})`:""}`;
+$("#m-board").innerHTML=`국가 명단 확인 ${esc(B.syncedAt||"—")} · <a href="../">상황판 열기</a>`;
+$("#foot").textContent="대상 국가는 「#EDCF 지원국별 경제·채무 상황판」의 IMF·WB DSA 외채위험 등급(In debt distress·High)을 기준으로 정하며, 상황판이 바뀐 주에만 명단을 다시 확인합니다. 선행지표(①~⑥)는 국제기구·학계에서 채무위기·채무재조정과 관련해 쓰이는 지표를 유형별로 구분한 것이며, 지표 간 발생 순서를 뜻하지 않습니다. 각 지표의 근거는 요약표 아래 주석을 참고하십시오. 기사 분류는 수집 시 기사 내용 기준으로 한 지표만 지정합니다. 출처는 1등급 공식자료(IMF·세계은행·파리클럽·해당국 재무부·중앙은행·3대 신용평가사), 2등급 국제 통신사·경제지(Reuters·Bloomberg·AFP·FT·Nikkei Asia), 3등급 국가별 지정 매체만 수집하되 본문을 열어 확인한 기사만 싣고 같은 사안은 1등급 자료를 우선하며, 재인용 기사는 원매체·공식자료 원문으로 대체합니다. 기사별 주요 내용은 채권국 관점에서 지표 유형별 핵심 사항(예: 공식 신청은 채무조정 체계·감면률·금리·만기·현금 지급·동의 요건·일정)을 원문에 적힌 사실만으로 정리하며, 공식자료로 보완한 경우 ‘요약 근거 원문’에 그 자료를 표시합니다. 수집 기사는 8주가 지나면 자동으로 빠지며, ‘보관’을 누른 기사는 공유 저장소에 따로 저장되어 기간과 관계없이 남습니다.";
+kwRender();prRender();wcRender();render();dbInit();
+</script>
+</body>
+</html>
+
