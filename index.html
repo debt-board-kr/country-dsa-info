@@ -78,6 +78,12 @@ tbody tr.row:hover{background:var(--accent-soft)}
 .c-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;padding:18px 20px}
 .blk{min-width:0}
 .blk.wide{grid-column:1/-1}
+.econfold>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px;font-weight:700;color:var(--accent)}
+.econfold>summary::-webkit-details-marker{display:none}
+.econfold>summary::before{content:"▸";display:inline-block;transition:transform .15s}
+.econfold[open]>summary::before{transform:rotate(90deg)}
+.econfold .efh{font-size:12px;font-weight:500;color:var(--muted)}
+.econfold>.fold-in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:14px}
 .blk h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;color:var(--accent);font-weight:600}
 .blk ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .src{color:var(--muted);font-size:12px;white-space:nowrap}
@@ -1248,8 +1254,10 @@ function renderCountries(){
         <div class="grade gr-${c.risk}"><span class="g-lbl">${c.fw==="MAC"?"IMF 국가채무 스트레스 위험<small>MAC-SRDSF(LIC DSA 등급 아님)</small>":"IMF·WB DSA 채무위험등급<small>LIC-DSF</small>"}</span><span class="g-val">${esc(c.rl)}</span><span class="g-src">${c.info&&c.info[0]&&c.info[0][1]?"("+esc(c.info[0][1])+")":""}</span></div>
         <span class="edcf"><span class="edcf-amt">EDCF 승인 ${esc(c.edcf)}</span> <span class="src">(EDCF 국가별 지원실적, '25.12월말 기준)</span><button type="button" class="rbtn" data-id="${c.id}">보고서</button><a class="top-link" href="#summary">↑ 총괄</a></span></div>
       <div class="c-body">
+        ${(OVR[c.id]||ECON[c.id])?`<details class="blk wide econfold"><summary>국가 개황·신용등급·FA·주요 경제지표 <span class="efh">(채무 직접 관련 아님 · 눌러서 펼치기)</span></summary><div class="fold-in">`:""}
         ${OVR[c.id]?`<div class="blk wide ovrow"><div class="ov"><h4>국가 개황 <span class="src">(수출입은행 해외경제연구소, 2026 세계국가편람, '25.12월, p.${OVR[c.id][0]})</span></h4><dl>${OVK.map((k,i)=>{let v=esc(OVR[c.id][i+1]);if(k==="국가원수"&&HOS[c.id]){const x=HOS[c.id];v=`${esc(x[0])} <span class="upd">갱신</span><span class="src" style="display:block">${esc(x[1])}; 편람 기재: ${esc(x[2])}</span>`;}if(k==="국가원수"&&HOT[c.id])v+=`<span class="src" style="display:block">취임: ${esc(HOT[c.id][0])} (${esc(HOT[c.id][1])})</span>`;return `<div class="kv${i>=8?" full":""}"><dt>${k}</dt><dd>${v}</dd></div>`;}).join("")}</dl></div><div class="facol">${rtBlock(c)}${tfaBlock(c)}</div></div>`:""}
         ${econBlock(c)}
+        ${(OVR[c.id]||ECON[c.id])?`</div></details>`:""}
         <div class="blk wide"><h4>기본 정보</h4><ul>${li(c.info)}</ul></div>
         ${rstBlock(c)}
         ${pclBlock(c)}
@@ -1333,6 +1341,7 @@ document.getElementById("sumbody").addEventListener("click",e=>{const r=e.target
 document.getElementById("sumbody").addEventListener("keydown",e=>{const r=e.target.closest("tr.row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(r.dataset.id);}});
 document.getElementById("nav").addEventListener("click",()=>{if(filter!=="all"){filter="all";renderAll();}});
 renderAll();
+{let _op=[];window.addEventListener("beforeprint",()=>{_op=[...document.querySelectorAll("details.econfold")].filter(d=>!d.open);_op.forEach(d=>d.open=true);});window.addEventListener("afterprint",()=>{_op.forEach(d=>d.open=false);_op=[];});}
 /* ===== 보고서 생성 ===== */
 const RF={
   head:"'HY헤드라인M','HYHeadLine M','HYHeadLine-Medium','Noto Serif KR',serif",
