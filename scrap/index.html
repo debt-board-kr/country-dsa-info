@@ -136,9 +136,8 @@ footer{font-size:11.5px;color:var(--muted);padding:0 4px;text-align:justify;text
 </head>
 <body>
 <div class="wrap">
-  <div class="topnav"><a href="../">← 상황판으로 돌아가기</a></div>
   <div class="mirror">매주 월요일 갱신 · 대상 국가는 IMF·WB DSA 외채위험 등급(In debt distress·High) 변동에 따라 조정</div>
-  <div class="pinfo">만든이 PMJ · 최신 업데이트 '26.12.17. · Ver. 2.7</div>
+  <div class="pinfo">최신 업데이트 '26.12.17. · Ver. 2.7</div>
   <header class="card">
     <div>
       <h1>EDCF <em>고위험국</em> 주간 기사 스크랩</h1>
@@ -312,7 +311,7 @@ async function dbInit(){const db=await getDb();if(!db)return;MODE="loading";stat
 
 /* ---------- 시작 ---------- */
 $("#m-news").textContent=`기사 수집 ${N.collectedAt||"—"}${PS?` (수집 기간 ${PS} ~ ${PE})`:""}`;
-$("#m-board").innerHTML=`국가 명단 확인 ${esc(B.syncedAt||"—")} · <a href="../">상황판 열기</a>`;
+$("#m-board").innerHTML=`국가 명단 확인 ${esc(B.syncedAt||"—")}`;
 $("#foot").textContent="대상 국가는 「#EDCF 지원국별 경제·채무 상황판」의 IMF·WB DSA 외채위험 등급(In debt distress·High)을 기준으로 정하며, 상황판이 바뀐 주에만 명단을 다시 확인합니다. 선행지표(①~⑥)는 국제기구·학계에서 채무위기·채무재조정과 관련해 쓰이는 지표를 유형별로 구분한 것이며, 지표 간 발생 순서를 뜻하지 않습니다. 각 지표의 근거는 요약표 아래 주석을 참고하십시오. 기사 분류는 수집 시 기사 내용 기준으로 한 지표만 지정합니다. 출처는 1등급 공식자료(IMF·세계은행·파리클럽·해당국 재무부·중앙은행·3대 신용평가사), 2등급 국제 통신사·경제지(Reuters·Bloomberg·AFP·FT·Nikkei Asia), 3등급 국가별 지정 매체만 수집하되 본문을 열어 확인한 기사만 싣고 같은 사안은 1등급 자료를 우선하며, 재인용 기사는 원매체·공식자료 원문으로 대체합니다. 기사별 주요 내용은 채권국 관점에서 지표 유형별 핵심 사항(예: 공식 신청은 채무조정 체계·감면률·금리·만기·현금 지급·동의 요건·일정)을 원문에 적힌 사실만으로 정리하며, 공식자료로 보완한 경우 ‘요약 근거 원문’에 그 자료를 표시합니다. 수집 기사는 8주가 지나면 자동으로 빠지며, ‘보관’을 누른 기사는 공유 저장소에 따로 저장되어 기간과 관계없이 남습니다.";
 kwRender();prRender();wcRender();render();dbInit();
 </script>
