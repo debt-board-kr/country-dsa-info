@@ -55,6 +55,8 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
 td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 tbody tr.row{cursor:pointer}
+#sumbody tr.ext{color:var(--muted)}#sumbody tr.ext td.fw{text-align:left}
+@media(max-width:640px){#sumbody tr.ext{display:grid;grid-template-columns:22px 1fr;column-gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}#sumbody tr.ext td{border:none;padding:0}#sumbody tr.ext td:nth-child(n+4){display:none}#sumbody tr.ext td:nth-child(1){grid-row:1/3;font-size:12px}#sumbody tr.ext td:nth-child(2){grid-column:2;font-size:13.5px}#sumbody tr.ext td:nth-child(3){grid-column:2;font-size:12px}}
 tbody tr.row:hover{background:var(--accent-soft)}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .r-low{color:var(--r-low);background:var(--r-low-bg)} .r-mid{color:var(--r-mid);background:var(--r-mid-bg)}
@@ -511,8 +513,8 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <div class="stk"><header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.23. · Ver. 11.0 (공개용)</div>
-      <div class="meta">EDCF 승인액 기준 총 35개국 · '25.12월말 실적 기준</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.23. · Ver. 11.1 (공개용)</div>
+      <div class="meta">EDCF 승인액 기준 총 60개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
     <div class="meta">작성일 '26.11.4.(주요 경제지표 '26.11.6. 추가)<br>근거: IMF·WB DSA, IMF Article IV / 수출입은행, 해외경제연구소, EDCF 공개자료 사용<br><a class="top-link" href="search/">한국 ODA 사업 통합검색('15~'25) ↗</a> <a class="top-link" href="dac/">DAC 유상원조 통계('21~) ↗</a></div>
@@ -545,7 +547,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
             <tbody id="sumbody"></tbody>
           </table>
         </div>
-        <div class="nls" style="margin-top:10px"><div class="nl"><span class="nk">순위&nbsp;:</span><span class="nv">EDCF 전체 지원국 중 개도국차관 승인액(백만불) 기준 순위(EDCF 국가별 승인현황, '25.12월말)이며, 승인액이 같으면 공동 순위</span></div><div class="nl"><span class="nk">등급 근거 보고서 발간월&nbsp;:</span><span class="nv">위험등급을 인용한 보고서(DSA 또는 Article IV)의 발간월로, 보고서의 지표 기준연도와는 다름</span></div><div class="nl"><span class="nk">MAC 국가 등급&nbsp;:</span><span class="nv">IMF 국가채무 스트레스 위험 평가로, LIC-DSF 채무위험 등급과 직접 비교할 수 없음</span></div><div class="nl"><span class="nk">행 선택&nbsp;:</span><span class="nv">행을 누르면 해당 국가로 이동</span></div><div class="nl"><span class="nk">FA 체결국&nbsp;:</span><span class="nv">외교부 조약정보시스템 양자조약('26.11.11. 조회) 중 조약명상 기간의 종료연도가 2026년 이후인 EDCF 차관 기본약정(FA) 보유국(<span id="faCnt"></span>개국), 표기 연도는 해당 FA 기간. † 이집트는 기간이 표기되지 않은 기본협정('16.12.29. 발효)으로 별도 표기. 영문명은 Framework Agreement이나 조약(제2340호)으로 체결됨</span></div><div class="nl"><span class="nk">파리클럽(OCC) 채무조정&nbsp;:</span><span class="nv">파리클럽 홈페이지 「MoU implementation table」('26.11.19. 조회) 기준. 공식채권단위원회(OCC)와 MoU 합의 후 채권국별 양자협정을 이행 중인 국가만 표기하며, '26.11월 현재 신규 채무조정 협상 발표 국가는 없음. 서명 수는 MoU 이행표상 채권국 기준(「개정 불요」 및 OCC 외 별도 서명국 제외)</span></div><div class="nl"><span class="nk">MoU 유형&nbsp;:</span><span class="nv">가나·에티오피아는 G20 공동프레임워크 적용 사례, 스리랑카는 공동프레임워크 외 별도 OCC 절차 사례(IMF·WB GSDR 공동의장 진행보고서, '26.4월, 파리클럽 홈페이지 기준)</span></div></div>
+        <div class="nls" style="margin-top:10px"><div class="nl"><span class="nk">순위&nbsp;:</span><span class="nv">EDCF 전체 지원국 중 개도국차관 승인액(백만불) 기준 순위(EDCF 국가별 승인현황, '25.12월말)이며, 승인액이 같으면 공동 순위. 분석틀·위험등급이 '–'인 국가는 상황판 분석 대상이 아님(총괄표에 승인액만 표기)</span></div><div class="nl"><span class="nk">등급 근거 보고서 발간월&nbsp;:</span><span class="nv">위험등급을 인용한 보고서(DSA 또는 Article IV)의 발간월로, 보고서의 지표 기준연도와는 다름</span></div><div class="nl"><span class="nk">MAC 국가 등급&nbsp;:</span><span class="nv">IMF 국가채무 스트레스 위험 평가로, LIC-DSF 채무위험 등급과 직접 비교할 수 없음</span></div><div class="nl"><span class="nk">행 선택&nbsp;:</span><span class="nv">행을 누르면 해당 국가로 이동</span></div><div class="nl"><span class="nk">FA 체결국&nbsp;:</span><span class="nv">외교부 조약정보시스템 양자조약('26.11.11. 조회) 중 조약명상 기간의 종료연도가 2026년 이후인 EDCF 차관 기본약정(FA) 보유국(<span id="faCnt"></span>개국), 표기 연도는 해당 FA 기간. † 이집트는 기간이 표기되지 않은 기본협정('16.12.29. 발효)으로 별도 표기. 영문명은 Framework Agreement이나 조약(제2340호)으로 체결됨</span></div><div class="nl"><span class="nk">파리클럽(OCC) 채무조정&nbsp;:</span><span class="nv">파리클럽 홈페이지 「MoU implementation table」('26.11.19. 조회) 기준. 공식채권단위원회(OCC)와 MoU 합의 후 채권국별 양자협정을 이행 중인 국가만 표기하며, '26.11월 현재 신규 채무조정 협상 발표 국가는 없음. 서명 수는 MoU 이행표상 채권국 기준(「개정 불요」 및 OCC 외 별도 서명국 제외)</span></div><div class="nl"><span class="nk">MoU 유형&nbsp;:</span><span class="nv">가나·에티오피아는 G20 공동프레임워크 적용 사례, 스리랑카는 공동프레임워크 외 별도 OCC 절차 사례(IMF·WB GSDR 공동의장 진행보고서, '26.4월, 파리클럽 홈페이지 기준)</span></div></div>
       </section>
 
       <section class="sec rp-sec" id="report">
@@ -1212,13 +1214,14 @@ document.getElementById("nav").innerHTML=D.map(c=>`<li><a href="#${c.id}"><span 
 
 let filter="all";
 const order=["crisis","high","mid","low","na"];
+const EXTRA=[["중국",236],["온두라스",166],["과테말라",139],["마다가스카르",100],["보스니아-헤르체고비나",100],["카메룬",92],["튀니지",90],["남수단",84],["루마니아",81],["콩고민주공화국",68],["아제르바이젠",66],["튀르키예",65],["말리",61],["시에라리온",55],["폴란드",50],["예멘",45],["크로아티아",35],["솔로몬제도",32],["알바니아",25],["헝가리",25],["나이지리아",25],["카자흐스탄",20],["파나마",20],["파푸아뉴기니",12],["벨리즈",7]].map(([name,usdm])=>({name,usdm,ext:1,rank:1+ALLUSD.filter(v=>v>usdm).length}));
 function renderFilters(){
   const cnt={};D.forEach(c=>cnt[c.risk]=(cnt[c.risk]||0)+1);
-  const btns=[["all","전체",D.length],...order.map(k=>[k,RISK[k],cnt[k]||0])];
+  const btns=[["all","전체",D.length+EXTRA.length],...order.map(k=>[k,RISK[k],cnt[k]||0])];
   document.getElementById("filters").innerHTML=btns.map(([k,l,n])=>`<button type="button" class="fbtn" id="f-${k}" data-k="${k}" aria-pressed="${filter===k}">${k!=="all"?`<span class="dot d-${k}"></span>`:""}${l} <b>${n}</b></button>`).join("");
 }
 function renderSummary(){
-  document.getElementById("sumbody").innerHTML=D.filter(c=>filter==="all"||c.risk===filter).map(c=>
+  document.getElementById("sumbody").innerHTML=D.filter(c=>filter==="all"||c.risk===filter).concat(filter==="all"?EXTRA:[]).sort((a,b)=>a.rank-b.rank).map(c=>c.ext?`<tr class="ext"><td class="num">${c.rank}</td><td><b>${esc(c.name)}</b></td><td class="num">${c.usdm.toLocaleString("en-US")}백만불</td><td class="fw">–</td><td>–</td><td></td><td></td><td></td></tr>`:
     `<tr class="row ${c.fw==="MAC"?"mac":"lic"}" data-id="${c.id}" tabindex="0"><td class="num">${c.rank>=900?"–":c.rank}</td><td><b>${esc(c.name)}</b>${c.rank>=900?INT:""}</td><td class="num">${c.usdm!=null?c.usdm.toLocaleString("en-US")+"백만불":"–"}</td><td class="fw"><span class="fwpill ${c.fw==="MAC"?"mac":"lic"}">${c.fw==="MAC"?"MAC-SRDSF":"LIC-DSF"}</span></td><td>${chip(c)}</td><td>${esc(c.asof)}</td><td>${faCell(c)}</td><td>${pclCell(c)}</td></tr>`).join("");
 }
 function renderCountries(){
