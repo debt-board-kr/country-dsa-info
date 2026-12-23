@@ -513,7 +513,7 @@ td,th,h1,h2,h3,h4,h5,button,.chip,.num,.meta{text-align-last:auto}
 <div class="wrap">
   <div class="stk"><header class="top">
     <div>
-      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.23. · Ver. 11.1 (공개용)</div>
+      <div class="verinfo">만든이 PMJ · 최신 업데이트 '26.12.23. · Ver. 11.2 (공개용)</div>
       <div class="meta">EDCF 승인액 기준 총 60개국 · '25.12월말 실적 기준</div>
       <h1>EDCF 지원국 경제·채무 상황판</h1>
     </div>
@@ -1214,7 +1214,7 @@ document.getElementById("nav").innerHTML=D.map(c=>`<li><a href="#${c.id}"><span 
 
 let filter="all";
 const order=["crisis","high","mid","low","na"];
-const EXTRA=[["중국",236],["온두라스",166],["과테말라",139],["마다가스카르",100],["보스니아-헤르체고비나",100],["카메룬",92],["튀니지",90],["남수단",84],["루마니아",81],["콩고민주공화국",68],["아제르바이젠",66],["튀르키예",65],["말리",61],["시에라리온",55],["폴란드",50],["예멘",45],["크로아티아",35],["솔로몬제도",32],["알바니아",25],["헝가리",25],["나이지리아",25],["카자흐스탄",20],["파나마",20],["파푸아뉴기니",12],["벨리즈",7]].map(([name,usdm])=>({name,usdm,ext:1,rank:1+ALLUSD.filter(v=>v>usdm).length}));
+const EXTRA=[["중국",236],["온두라스",166],["과테말라",139],["마다가스카르",100],["보스니아 헤르체고비나",100],["카메룬",92],["튀니지",90],["남수단",84],["루마니아",81],["콩고민주공화국",68],["아제르바이잔",66],["튀르키예",65],["말리",61],["시에라리온",55],["폴란드",50],["예멘",45],["크로아티아",35],["솔로몬제도",32],["알바니아",25],["헝가리",25],["나이지리아",25],["카자흐스탄",20],["파나마",20],["파푸아뉴기니",12],["벨리즈",7]].map(([name,usdm])=>({name,usdm,ext:1,rank:1+ALLUSD.filter(v=>v>usdm).length}));
 function renderFilters(){
   const cnt={};D.forEach(c=>cnt[c.risk]=(cnt[c.risk]||0)+1);
   const btns=[["all","전체",D.length+EXTRA.length],...order.map(k=>[k,RISK[k],cnt[k]||0])];
