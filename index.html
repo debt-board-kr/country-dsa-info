@@ -1323,7 +1323,10 @@ function apBlock(c){const x=DSA[c.id],s=SUM[c.id];if(!x&&!s)return "";
 document.getElementById("faCnt").textContent=D.filter(c=>faCur(c)).length;
 function renderAll(){renderFilters();renderSummary();renderCountries();}
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.k;renderAll();});
-const go=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView();};
+const go=id=>{const el=document.getElementById(id);if(!el)return;
+  const h=document.documentElement,pv=h.style.scrollBehavior;h.style.scrollBehavior="auto";
+  try{el.scrollIntoView();}catch(e){}
+  setTimeout(()=>{try{const m=parseFloat(getComputedStyle(el).scrollMarginTop)||0,t=el.getBoundingClientRect().top-m;if(Math.abs(t)>40)window.scrollTo(0,(window.pageYOffset||0)+t);}catch(e){}h.style.scrollBehavior=pv;},60);};
 {const ns=document.getElementById("navSel");ns.insertAdjacentHTML("beforeend",D.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""));
  ns.addEventListener("change",()=>{const v=ns.value;if(!v)return;if(filter!=="all"){filter="all";renderAll();}go(v);ns.value="";});}
 document.getElementById("sumbody").addEventListener("click",e=>{const r=e.target.closest("tr.row");if(r)go(r.dataset.id);});
