@@ -1154,7 +1154,8 @@ angola:{t:null,hz:[["종합 High: 2025년 채무 감소·시장 접근 회복에
  gfn:"평균 GFN GDP 12.3%, 은행의 정부 채권 보유 은행자산의 21.6%, 스트레스 시 증가 35.6%p → GFI 23.1(신호 High) (IMF Article IV Staff Report CR 26/94, '26.5월, p.57)",
  fig:"위험평가 요약 Annex IV Figure 1 p.52, 기준시나리오 Figure 4 p.55, 중기 위험평가 Figure 6 p.57 (IMF Article IV Staff Report CR 26/94, '26.5월)",
  ap:{src:"IMF Article IV Staff Report CR 26/94, '26.5월",pts:[["'25년 성장 유지, 유가 급등으로 단기 개선되나 '26년 둔화·중기 재원압박 재개","p.27"],["재정건전화 단독은 사회적 비용 커 환율 유연성·긴축 통화와 병행","p.28"],["확인된 Article VIII 조치 승인 불권고","p.29"],["IMF 신용 쿼터의 338% 잔존, 6개월 내 사후금융평가 예정","p.29"]]}},
-senegal:{t:null,tnote:null,fig:"대외 지표 Figure 1 p.18 (IMF·WB DSA Report, '26.12월)"},
+senegal:{t:null,tnote:null,fig:"대외 지표 Figure 1 p.18 (IMF·WB DSA Report, '26.12월)",
+ ap:{lab:"IMF·WB DSA 위험등급 판정·결론 요약",src:"IMF·WB DSA Report, '26.12월",pts:[["외채·전체 공공부채 모두 '채무위기(In debt distress)'·부채 지속불가능으로 평가; 외채 원리금 연체 누적과 채무조정 협상 진행이 근거","p.16"],["외부 채무구제가 없는 기준 시나리오는 최대 가능 재정조정을 가정해도 대부분의 부채부담 임계치를 장기·대폭 상회","p.16"],["미보고 부채(misreporting) 확인 이후 국제자본시장 접근 상실, 시장 복귀 전망 제한적","p.16"],["당국은 '25.9월 IMF에 재정지원 공식 요청, 재무자문사 선임, '26.9월 G20 공동프레임워크 하 채무조정 요청","p.16"],["채무조정 목표: 중기 외채 위험등급을 최소 Moderate로 개선, '31년말까지 외채 PV/GDP 55%·외채 원리금/수입 24%·수출 22% 달성 및 잔여 재원조달 갭 해소","p.16·17"],["당국은 직원의 DSA 평가에 동의, 외채 채무조정 추진과 IMF 프로그램에 부합하는 재정·구조개혁 이행 의지 표명","p.17"]]}},
 uganda:{t:{y:["FY24/25","FY25/26","FY26/27","FY27/28","FY28/29","FY29/30"],rows:[["공공부채/GDP",[52.3,55.1,55.5,55.9,57.1,58.2]],["공적외채(공공·보증)/GDP",[27.2,27.3,25.4,24.1,23.3,22.4]]],src:"IMF·WB DSA Report, '26.7월, Table 2 p.25·Table 1 p.24"},fig:"대외 지표 Figure 1 p.18 (IMF·WB DSA Report, '26.7월)",
  ap:{src:"IMF Article IV Staff Report CR 26/215, '26.8월",pts:[["견조한 성장 지속, 중동 전쟁 파급 제한적; FY26/27 원유 생산 개시로 재정·대외수지 개선 전망","p.27"],["단기 리스크 하방(중동 전쟁·보호무역·재정규율 약화·원유 지연), 중기에는 균형","p.27"],["재정건전화 시급: 세입 확충·지출 억제, 원유수입의 효과적 활용과 저축","p.27"],["데이터 기반 통화정책 유지, 환율 유연성 견지하며 외환보유액 추가 확충","p.28"],["국가-금융 연계(은행의 국채 보유) 리스크 점검, 구조개혁 가속","p.28"]]}},
 ukraine:{t:null,hz:[["종합 High: 하방 시나리오에서 취약성 확대","p.66"],["단기: 해당 없음(IMF 프로그램 인출 중인 경우 미평가)","p.66"],["중기 High: Fanchart 신호 High(예측 불확실성 매우 큼), GFN 신호 High","p.66·70"],["장기 High: 장기 전망의 예외적 불확실성","p.66"],["지속가능성: 재조정 전 시나리오 기준 Unsustainable","p.66"]].map(([a,b])=>[a,"IMF Article IV Staff Report CR 26/188, '26.7월, "+b]),
@@ -1325,7 +1326,7 @@ function apSplit(t){/* 문단을 문장 단위 항목으로 나누고, 문장 �
     return [x,src];});}
 const apList=(t,cls)=>`<ul class="ap-list ${cls}">${apSplit(t).map(([x,s])=>`<li>${hang(x)}${s?`<span class="src">(${esc(s)})</span>`:""}</li>`).join("")}</ul>`;
 function apBlock(c){const x=DSA[c.id],s=SUM[c.id];if(!x&&!s)return "";
-  const imf=x&&x.ap?`<p class="ap-sub">IMF Staff Appraisal 요약 <span class="src">(${esc(x.ap.src)})</span></p><ul class="ap-imf-l">${x.ap.pts.map(([t,pg])=>`<li>${hang(t)}${pg?` <span class="src">(${pg})</span>`:""}</li>`).join("")}</ul>`:"";
+  const imf=x&&x.ap?`<p class="ap-sub">${esc(x.ap.lab||"IMF Staff Appraisal 요약")} <span class="src">(${esc(x.ap.src)})</span></p><ul class="ap-imf-l">${x.ap.pts.map(([t,pg])=>`<li>${hang(t)}${pg?` <span class="src">(${pg})</span>`:""}</li>`).join("")}</ul>`:"";
   const sm=s?`<div class="ap-res"><p class="ap-arrow">⇒ 외채 중심 평가${INT}</p><div class="ap-par"><div class="ap-g"><p class="ap-h"><b class="ap-pos">강점</b> 완화요인</p>${apList(s.pos,"pos")}</div><div class="ap-g"><p class="ap-h"><b class="ap-neg">약점</b> 위험요인</p>${apList(s.neg,"neg")}</div></div></div>`:"";
   return `<div class="blk wide ap"><h4>종합의견</h4>${imf}${sm}</div>`;}
 document.getElementById("faCnt").textContent=D.filter(c=>faCur(c)).length;
